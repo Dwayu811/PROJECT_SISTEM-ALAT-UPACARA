@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { db } from './prisma/db.js';
 import { requireAuth, requireRole, type AuthUser } from './middleware.js';
+import { stockBalance, stockMovementDelta } from './stock.js';
 
 export const catalogRouter = Router();
 catalogRouter.use(requireAuth);
@@ -13,7 +14,7 @@ export async function stockByProduct() {
     .all();
   const map = new Map<number, number>();
   for (const m of moves) {
-    const delta = m.type === 'OUT' ? -m.quantity : m.quantity;
+    const delta = stockMovementDelta(m.type, m.quantity);
     map.set(m.productId, (map.get(m.productId) ?? 0) + delta);
   }
   return map;
@@ -77,7 +78,7 @@ catalogRouter.post('/products', requireRole('OWNER'), async (req, res) => {
 // ---------- Pergerakan stok ----------
 const movementSchema = z
   .object({
-    type: z.enum(['IN', 'OUT', 'ADJUST']),
+    type: z.enum(['OUT', 'ADJUST']),
     quantity: z.number().int(),
     note: z.string().optional(),
     productId: z.number().int(),
@@ -91,24 +92,46 @@ catalogRouter.post('/stock-movements', async (req, res) => {
   if (!parsed.success) return res.status(400).json({ message: 'Data pergerakan stok tidak valid' });
   const { type, quantity, note, productId } = parsed.data;
   const user = res.locals['user'] as AuthUser;
-
-  const product = await db.orm.public.Product.where({ id: productId }).first();
-  if (!product) return res.status(404).json({ message: 'Barang tidak ditemukan' });
-
-  const current = (await stockByProduct()).get(productId) ?? 0;
-  const delta = type === 'OUT' ? -quantity : quantity;
-  if (current + delta < 0) {
-    return res.status(400).json({ message: `Stok tidak cukup (tersisa ${current})` });
-  }
-
   try {
-    const movement = await db.orm.public.StockMovement.create(
-      note === undefined
-        ? { type, quantity, productId, userId: user.id }
-        : { type, quantity, note, productId, userId: user.id },
-    );
-    res.status(201).json({ movement, stock: current + delta });
-  } catch {
+    const result = await db.transaction(async (tx) => {
+      const product = await tx.orm.public.Product
+        .where({ id: productId })
+        .forNoKeyUpdate()
+        .first();
+      if (!product) throw new StockMovementError('Barang tidak ditemukan', 404);
+
+      const movements = await tx.orm.public.StockMovement
+        .select('type', 'quantity')
+        .where({ productId })
+        .all();
+      const current = stockBalance(movements);
+      const delta = stockMovementDelta(type, quantity);
+      if (current + delta < 0) {
+        throw new StockMovementError(`Stok tidak cukup (tersisa ${current})`, 400);
+      }
+
+      const movement = await tx.orm.public.StockMovement.create(
+        note === undefined
+          ? { type, quantity, productId, userId: user.id }
+          : { type, quantity, note, productId, userId: user.id },
+      );
+      return { movement, stock: current + delta };
+    });
+    res.status(201).json(result);
+  } catch (error) {
+    if (error instanceof StockMovementError) {
+      return res.status(error.statusCode).json({ message: error.message });
+    }
+    console.error('Gagal menyimpan pergerakan stok', error);
     res.status(500).json({ message: 'Gagal menyimpan pergerakan stok' });
   }
 });
+
+class StockMovementError extends Error {
+  constructor(
+    message: string,
+    readonly statusCode: 400 | 404,
+  ) {
+    super(message);
+  }
+}

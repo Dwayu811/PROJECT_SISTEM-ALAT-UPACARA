@@ -8,7 +8,8 @@
     "start": "tsx src/index.ts",
     "db:init": "prisma db init",
     "contract:emit": "prisma contract emit",
-    "seed": "tsx src/seed.ts"
+    "seed": "tsx src/seed.ts",
+    "test": "tsx --test src/stock.test.ts"
   },
   "keywords": [],
   "author": "",
