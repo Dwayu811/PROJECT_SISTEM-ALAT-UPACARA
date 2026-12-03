@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { db } from './prisma/db.js';
 import { requireAuth, type AuthUser } from './middleware.js';
+import { orderProductQuantitiesForLock, stockBalance } from './stock.js';
 
 export const salesRouter = Router();
 salesRouter.use(requireAuth);
@@ -39,18 +40,15 @@ salesRouter.post('/sales', async (req, res) => {
     const result = await db.transaction(async (tx) => {
       const lines: { productId: number; name: string; price: number; quantity: number }[] = [];
 
-      for (const [productId, quantity] of qtyById) {
-        const product = await tx.orm.public.Product.where({ id: productId }).first();
+      for (const [productId, quantity] of orderProductQuantitiesForLock(qtyById)) {
+        const product = await tx.orm.public.Product.where({ id: productId }).forNoKeyUpdate().first();
         if (!product) throw new SaleError(`Barang #${productId} tidak ditemukan`);
 
         const moves = await tx.orm.public.StockMovement
           .select('type', 'quantity')
           .where({ productId })
           .all();
-        const stock = moves.reduce(
-          (sum, m) => sum + (m.type === 'OUT' ? -m.quantity : m.quantity),
-          0,
-        );
+        const stock = stockBalance(moves);
         if (stock < quantity) {
           throw new SaleError(`Stok ${product.name} tidak cukup (tersisa ${stock})`);
         }
@@ -84,6 +82,7 @@ salesRouter.post('/sales', async (req, res) => {
     res.status(201).json(result);
   } catch (e) {
     if (e instanceof SaleError) return res.status(400).json({ message: e.message });
+    console.error('Gagal menyimpan transaksi', e);
     res.status(500).json({ message: 'Gagal menyimpan transaksi' });
   }
 });

@@ -8,6 +8,7 @@ model User {
   role         String             @default("STAFF")
   movements    StockMovement[]
   sales        Sale[]
+  purchases    Purchase[]
   createdAt    DateTime           @default(now()) @onCreate(now())
   updatedAt    temporal.UpdatedAt
 }
@@ -41,6 +42,7 @@ model Product {
   rackId     Int?
   movements  StockMovement[]
   saleItems  SaleItem[]
+  purchaseItems PurchaseItem[]
   createdAt  DateTime           @default(now()) @onCreate(now())
   updatedAt  temporal.UpdatedAt
 }
@@ -52,9 +54,36 @@ model StockMovement {
   note      String?
   product   Product   @relation(fields: [productId], references: [id])
   productId Int
+  purchase  Purchase? @relation(fields: [purchaseId], references: [id])
+  purchaseId Int?
   user      User      @relation(fields: [userId], references: [id])
   userId    Int
   createdAt DateTime  @default(now()) @onCreate(now())
+}
+
+model Purchase {
+  id              Int                @id @default(autoincrement())
+  supplierName    String
+  referenceNumber String?
+  total           Int
+  note            String?
+  user            User               @relation(fields: [userId], references: [id])
+  userId          Int
+  items           PurchaseItem[]
+  movements       StockMovement[]
+  createdAt       DateTime           @default(now()) @onCreate(now())
+
+  @@index([createdAt])
+}
+
+model PurchaseItem {
+  id        Int      @id @default(autoincrement())
+  quantity  Int
+  unitCost  Int
+  purchase  Purchase @relation(fields: [purchaseId], references: [id])
+  purchaseId Int
+  product   Product  @relation(fields: [productId], references: [id])
+  productId Int
 }
 
 model Sale {
