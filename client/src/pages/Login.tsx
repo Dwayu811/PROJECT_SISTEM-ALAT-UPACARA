@@ -46,22 +46,22 @@ export default function Login() {
             </div>
             <div>
               <p className="font-semibold tracking-tight">Toko Upacara</p>
-              <p className="text-xs text-white/65">Sistem manajemen toko</p>
+              <p className="text-xs text-white/65">Sistem kasir & gudang</p>
             </div>
           </div>
           <div className="relative max-w-lg py-12">
-            <p className="mb-4 text-sm font-medium uppercase tracking-[0.18em] text-emerald-100/75">Selamat datang kembali</p>
+            <p className="mb-4 text-sm font-medium uppercase tracking-[0.18em] text-emerald-100/75">Operasional toko</p>
             <h1 className="text-4xl font-semibold leading-tight tracking-tight xl:text-5xl">
-              Semua urusan toko, lebih tertata.
+              Kasir dan gudang, dalam satu sistem.
             </h1>
             <p className="mt-5 max-w-md text-base leading-relaxed text-white/75">
-              Kelola stok, temukan lokasi barang, dan layani pelanggan dari satu dashboard sederhana.
+              Catat transaksi, pantau stok, dan kelola lokasi barang dari satu aplikasi internal.
             </p>
             <div className="mt-8 space-y-3">
               {[
-                { label: 'Pantau stok dan barang menipis', icon: CircleCheck },
-                { label: 'Kelola kategori dan lokasi rak', icon: Boxes },
-                { label: 'Proses transaksi dengan cepat', icon: Package },
+                { label: 'Kasir mencatat transaksi penjualan', icon: CircleCheck },
+                { label: 'Gudang mengelola stok dan lokasi barang', icon: Boxes },
+                { label: 'Perubahan stok tercatat di sistem yang sama', icon: Package },
               ].map(({ label, icon: Icon }) => (
                 <div key={label} className="flex items-center gap-3 text-sm text-white/85">
                   <Icon className="size-4 text-emerald-200" aria-hidden="true" />
@@ -70,7 +70,7 @@ export default function Login() {
               ))}
             </div>
           </div>
-          <p className="relative text-xs text-white/50">Satu tempat untuk operasional toko harian Anda.</p>
+          <p className="relative text-xs text-white/50">Akses internal untuk pemilik dan petugas.</p>
         </section>
 
         <section className="flex items-center justify-center px-5 py-10 sm:px-10 lg:px-12">
@@ -81,13 +81,13 @@ export default function Login() {
               </div>
               <div>
                 <p className="font-semibold">Toko Upacara</p>
-                <p className="text-xs text-muted-foreground">Sistem manajemen toko</p>
+                <p className="text-xs text-muted-foreground">Sistem kasir & gudang</p>
               </div>
             </div>
             <p className="text-sm font-medium text-primary">Masuk ke akun Anda</p>
             <h2 className="mt-2 text-3xl font-semibold tracking-tight">Selamat datang</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Masukkan email dan kata sandi untuk melanjutkan ke dashboard toko.
+              Masukkan email dan kata sandi untuk membuka sistem kasir dan gudang.
             </p>
 
             <form onSubmit={handleSubmit} className="mt-8 space-y-5">
@@ -128,7 +128,7 @@ export default function Login() {
               </Button>
             </form>
             <p className="mt-8 text-center text-xs text-muted-foreground">
-              Akses khusus pemilik dan petugas toko.
+              Akses khusus pemilik dan petugas.
             </p>
           </div>
         </section>
