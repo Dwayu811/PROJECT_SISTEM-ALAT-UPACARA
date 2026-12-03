@@ -46,7 +46,7 @@ export default function AppLayout({ title, children }: { title: string; children
             </div>
             <div>
               <p className="font-semibold tracking-tight">Toko Upacara</p>
-              <p className="text-xs text-muted-foreground">Sistem manajemen toko</p>
+              <p className="text-xs text-muted-foreground">Sistem kasir & gudang</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -93,15 +93,15 @@ export default function AppLayout({ title, children }: { title: string; children
             ))}
           </nav>
           <div className="mt-8 hidden rounded-2xl bg-secondary/70 p-4 md:block">
-            <p className="text-sm font-semibold text-secondary-foreground">Kelola toko lebih mudah</p>
+            <p className="text-sm font-semibold text-secondary-foreground">Operasional lebih tertata</p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              Pantau stok, atur lokasi barang, dan layani transaksi dari satu tempat.
+              Pantau stok, kelola lokasi barang, dan catat transaksi dari satu sistem.
             </p>
           </div>
         </aside>
         <main className="min-w-0 px-4 py-6 md:px-8 md:py-8">
           <div className="mb-6">
-            <p className="mb-1 text-xs font-medium uppercase tracking-[0.14em] text-primary">Toko Upacara</p>
+            <p className="mb-1 text-xs font-medium uppercase tracking-[0.14em] text-primary">Kasir & Gudang</p>
             <h1 className="text-2xl font-semibold tracking-tight md:text-[28px]">{title}</h1>
           </div>
           {children}

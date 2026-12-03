@@ -96,7 +96,7 @@ export default function Dashboard() {
               Selamat datang{user?.name ? `, ${user.name.split(' ')[0]}` : ''}!
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/75 md:text-base">
-              Pantau persediaan dan aktivitas toko alat upacara Anda hari ini.
+              Pantau persediaan dan aktivitas kasir serta gudang hari ini.
             </p>
           </div>
           <Link
@@ -110,7 +110,7 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <section aria-label="Statistik toko" className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <section aria-label="Statistik operasional" className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {stats.map(({ label, value, detail, icon: Icon, tone }) => (
           <Card key={label} className="rounded-2xl border-border/80 shadow-sm">
             <CardContent className="flex items-start justify-between gap-3 p-5">
