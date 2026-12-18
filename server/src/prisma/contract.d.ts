@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'ff515dd448ae3eb3bf1b762d596c0209826156599489cb53425f8cc86d049326'>;
+  StorageHashBase<'9ed5168a70ba1a9f4690143900d3e90c5511aa8e12308817502214347251917d'>;
 export type ExecutionHash =
   ExecutionHashBase<'8e200f4cc8c68a80dafe6ee9eac0be3aa453f40ef5d8b93f4796d0338bf74db3'>;
 export type ProfileHash =
@@ -319,6 +319,7 @@ export namespace Models {
     minStock: FieldOutputTypes['public']['Product']['minStock'];
     name: FieldOutputTypes['public']['Product']['name'];
     price: FieldOutputTypes['public']['Product']['price'];
+    qrCode: FieldOutputTypes['public']['Product']['qrCode'];
     rackId: FieldOutputTypes['public']['Product']['rackId'];
     sku: FieldOutputTypes['public']['Product']['sku'];
     updatedAt: FieldOutputTypes['public']['Product']['updatedAt'];
@@ -530,6 +531,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly qrCode: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly rackId: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -551,7 +558,10 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['sku'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['sku'] },
+                { readonly columns: readonly ['qrCode'] },
+              ];
               indexes: readonly [
                 {
                   readonly name: 'Product_categoryId_idx_15c304f2';
@@ -1241,6 +1251,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly qrCode: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly rackId: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -1324,6 +1338,7 @@ type ContractBase = Omit<
                 readonly minStock: { readonly column: 'minStock' };
                 readonly name: { readonly column: 'name' };
                 readonly price: { readonly column: 'price' };
+                readonly qrCode: { readonly column: 'qrCode' };
                 readonly rackId: { readonly column: 'rackId' };
                 readonly sku: { readonly column: 'sku' };
                 readonly updatedAt: { readonly column: 'updatedAt' };

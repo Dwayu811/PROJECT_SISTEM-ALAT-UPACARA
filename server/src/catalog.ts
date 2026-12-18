@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { db } from './prisma/db.js';
 import { requireAuth, requireRole, type AuthUser } from './middleware.js';
 import { stockBalance, stockMovementDelta } from './stock.js';
+import { withUniqueQrCode } from './qr-code.js';
 
 export const catalogRouter = Router();
 catalogRouter.use(requireAuth);
@@ -65,9 +66,15 @@ catalogRouter.post('/products', requireRole('OWNER'), async (req, res) => {
   const parsed = productSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ message: 'Data barang tidak valid' });
   const { rackId, ...rest } = parsed.data;
+  if (await db.orm.public.Product.where({ sku: rest.sku }).first()) {
+    return res.status(409).json({ message: 'SKU sudah dipakai' });
+  }
   try {
-    const product = await db.orm.public.Product.create(
-      rackId === undefined ? rest : { ...rest, rackId },
+    // Kode QR permanen dibuat sekali saat barang dibuat.
+    const product = await withUniqueQrCode((qrCode) =>
+      db.orm.public.Product.create(
+        rackId === undefined ? { ...rest, qrCode } : { ...rest, rackId, qrCode },
+      ),
     );
     res.status(201).json(product);
   } catch {

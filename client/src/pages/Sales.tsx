@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { escapeHtml, printHtml } from '@/lib/print'
 import { api } from '@/lib/api'
 
-type Product = { id: number; name: string; sku: string; price: number; stock: number }
+type Product = { id: number; name: string; sku: string; qrCode: string | null; price: number; stock: number }
 type CartItem = { productId: number; name: string; price: number; quantity: number }
 type ReceiptItem = { name: string; quantity: number; price: number; subtotal: number }
 type Receipt = { id: number; createdAt: string; items: ReceiptItem[]; total: number; paid: number; change: number }
@@ -63,11 +63,13 @@ export default function Sales() {
     })
   }
 
-  // Hasil scan QR (atau SKU yang diketik/discan alat): pilih barangnya, lalu isi jumlah.
+  // Hasil scan QR atau kode yang diketik/discan alat: pilih barangnya, lalu isi jumlah.
+  // Dicocokkan dengan kode QR permanen dulu, lalu SKU.
   const selectBySku = useCallback((raw: string) => {
-    const sku = raw.trim().toLowerCase()
-    if (!sku) return
-    const product = products.find((p) => p.sku.toLowerCase() === sku)
+    const code = raw.trim().toLowerCase()
+    if (!code) return
+    const product = products.find((p) => p.qrCode?.toLowerCase() === code)
+      ?? products.find((p) => p.sku.toLowerCase() === code)
     if (!product) {
       setScanMessage('')
       setError(`Barang dengan kode "${raw.trim()}" tidak ditemukan.`)
@@ -198,8 +200,8 @@ export default function Sales() {
           <CardContent className="space-y-3">
             {scanning && <QrScanner onDetect={selectBySku} onClose={() => setScanning(false)} />}
             <div className="space-y-1">
-              <Label htmlFor="sku-input">Kode / SKU</Label>
-              <Input id="sku-input" value={skuInput} placeholder="Ketik atau scan kode, lalu Enter" autoComplete="off" onChange={(e) => setSkuInput(e.target.value)} onKeyDown={onSkuKeyDown} />
+              <Label htmlFor="sku-input">Kode QR / SKU</Label>
+              <Input id="sku-input" value={skuInput} placeholder="Kode QR (TAU-...) atau SKU, lalu Enter" autoComplete="off" onChange={(e) => setSkuInput(e.target.value)} onKeyDown={onSkuKeyDown} />
             </div>
             {scanMessage && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800" role="status">{scanMessage}</p>}
             <form onSubmit={addItem} className="grid gap-2 sm:flex sm:flex-wrap sm:items-end">

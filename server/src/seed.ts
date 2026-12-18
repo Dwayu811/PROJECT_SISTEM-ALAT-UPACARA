@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import bcrypt from 'bcrypt';
 import { db } from './prisma/db.js';
+import { withUniqueQrCode } from './qr-code.js';
 
 function getBootstrapPassword(user: { password: string | undefined; passwordVariable: string; email: string }): string {
   const password = user.password;
@@ -57,7 +58,20 @@ async function seed() {
   }
 }
 
-seed().catch((error) => {
+// Barang yang dibuat sebelum ada fitur kode QR diberi kode sekali.
+// Barang yang sudah punya kode tidak diubah, supaya label yang sudah dicetak tetap berlaku.
+async function ensureProductQrCodes() {
+  const products = await db.orm.public.Product.select('id', 'qrCode').all();
+  const missing = products.filter((p) => !p.qrCode);
+  for (const product of missing) {
+    await withUniqueQrCode((qrCode) =>
+      db.orm.public.Product.where({ id: product.id }).update({ qrCode }),
+    );
+  }
+  if (missing.length > 0) console.log(`Kode QR dibuat untuk ${missing.length} barang lama`);
+}
+
+seed().then(ensureProductQrCodes).catch((error) => {
   console.error(error);
   process.exit(1);
 });

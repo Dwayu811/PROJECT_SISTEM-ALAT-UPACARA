@@ -45,7 +45,9 @@ Barang baru stoknya 0. Masukkan stok awal lewat restok (bagian 4).
 ### Mencetak label QR barang
 1. Buka **Barang**.
 2. Klik **QR** di baris barang untuk mencetak satu label, atau **Cetak semua QR** untuk semua barang sekaligus (3 label per baris di kertas A4).
-3. Gunting dan tempel label di barang atau di raknya. QR berisi kode SKU barang, dipakai saat scan di kasir.
+3. Gunting dan tempel label di barang atau di raknya.
+
+Setiap barang punya **kode QR permanen** yang tampil di bawah SKU di daftar barang, misalnya `TAU-5TP3BHY4`. Kode ini dibuat otomatis, tersimpan di database, dan tidak pernah berubah. Jadi label yang sudah ditempel tetap bisa dipakai selamanya, walaupun nama atau harga barang diubah. Kalau label rusak, cetak ulang saja; hasilnya kode yang sama.
 
 **Stok min.** adalah batas stok terendah. Kalau stok sama atau di bawah angka ini, barang masuk daftar belanja.
 
@@ -82,7 +84,7 @@ Stok tidak bisa dibuat minus. Kalau ditolak, periksa lagi jumlah stok di aplikas
 1. Buka **Kasir**.
 2. Masukkan barang dengan salah satu cara berikut, lalu ulangi untuk barang lain:
    - **Scan QR:** klik **Scan QR**, izinkan kamera bila diminta, lalu arahkan kamera ke label QR barang. Barang otomatis terpilih dan kursor pindah ke **Jumlah**. Ketik jumlahnya lalu tekan Enter. Kamera tetap terbuka untuk barang berikutnya; klik **Tutup kamera** bila sudah selesai.
-   - **Kode / SKU:** ketik kode barang, atau scan dengan scanner barcode USB, lalu tekan Enter. Setelah itu isi **Jumlah** dan tekan Enter.
+   - **Kode QR / SKU:** ketik kode QR (misalnya `TAU-5TP3BHY4`) atau SKU barang, atau scan dengan scanner barcode USB, lalu tekan Enter. Setelah itu isi **Jumlah** dan tekan Enter.
    - **Manual:** pilih **Barang**, isi **Jumlah**, klik **Tambahkan**.
    - Barang yang stoknya habis tidak bisa dipilih.
    - Salah masukkan barang? Klik **×** di baris keranjang untuk menghapusnya.
@@ -150,7 +152,7 @@ Selama masa percobaan, aplikasi dijalankan berdampingan dengan catatan manual ya
 | Halaman tidak terbuka | Pastikan Docker Desktop berjalan. Tunggu 1 menit setelah komputer dinyalakan, lalu muat ulang halaman |
 | "Belum login" atau "Token tidak valid" | Login ulang. Token login berlaku 8 jam |
 | "Terlalu banyak percobaan login" | Tunggu 15 menit |
-| Kamera tidak bisa dibuka di kasir | Kamera hanya bisa dipakai di komputer yang menjalankan aplikasi (alamat `localhost`). Di HP lewat alamat IP Wi-Fi, browser menolak kamera. Pakai kolom **Kode / SKU** atau pilih barang manual |
+| Kamera tidak bisa dibuka di kasir | Kamera hanya bisa dipakai di komputer yang menjalankan aplikasi (alamat `localhost`). Di HP lewat alamat IP Wi-Fi, browser menolak kamera. Pakai kolom **Kode QR / SKU** atau pilih barang manual |
 | "Izin kamera ditolak" | Klik ikon gembok di address bar, izinkan Kamera, lalu muat ulang halaman |
 | Jendela cetak tidak muncul | Izinkan pop-up di browser untuk `localhost:8080` |
 | Lupa password | Hubungi tim pengembang. Ganti password belum bisa dilakukan dari aplikasi |
