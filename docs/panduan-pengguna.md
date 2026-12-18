@@ -1,0 +1,147 @@
+# Panduan Penggunaan dan SOP: Sistem Kasir & Gudang Toko Alat Upacara
+
+Panduan untuk pemilik dan petugas toko (issue #41).
+
+## 1. Membuka aplikasi
+
+1. Pastikan komputer toko menyala dan Docker Desktop sudah berjalan.
+2. Buka browser, lalu ketik alamat <http://localhost:8080>.
+3. Masukkan email dan password, lalu klik masuk.
+4. Selesai bekerja, klik **Keluar** di kanan atas.
+
+Kalau salah password 10 kali, login dikunci 15 menit. Tunggu, lalu coba lagi.
+
+**Siapa boleh apa:**
+
+| Pekerjaan | Pemilik | Petugas |
+|---|---|---|
+| Melayani pembeli di kasir | ✓ | ✓ |
+| Mencatat restok, barang keluar, koreksi stok | ✓ | ✓ |
+| Mencari lokasi barang dan cetak label | ✓ | ✓ |
+| Menambah kategori, barang, dan rak | ✓ | |
+| Menempatkan barang di rak | ✓ | |
+
+## 2. Menu
+
+| Menu | Isi |
+|---|---|
+| **Ringkasan** | Jumlah barang, total stok, barang yang perlu direstok, persediaan per kategori |
+| **Barang** | Daftar barang, tambah kategori dan barang (pemilik) |
+| **Stok** | Restok dari pemasok, barang keluar, koreksi, daftar belanja. Angka oranye di menu ini = jumlah barang yang perlu direstok |
+| **Gudang** | Daftar rak, penempatan barang, cari lokasi barang, cetak label |
+| **Kasir** | Melayani pembeli dan mencetak nota |
+
+## 3. Pekerjaan pemilik
+
+### Menambah kategori dan barang
+1. Buka **Barang**.
+2. Di **Kategori Baru**, ketik nama kategori, klik **Tambah**.
+3. Di **Tambah Barang**, isi **Nama**, **SKU** (kode barang, tidak boleh sama dengan barang lain), **Harga**, dan **Stok min.**
+4. Pilih **Kategori** dari daftar. Kalau kategorinya belum ada, tambahkan dulu di langkah 2.
+5. Pilih **Rak** bila sudah ada, lalu klik **Simpan Barang**.
+
+Barang baru stoknya 0. Masukkan stok awal lewat restok (bagian 4).
+
+**Stok min.** adalah batas stok terendah. Kalau stok sama atau di bawah angka ini, barang masuk daftar belanja.
+
+### Menambah rak dan menempatkan barang
+1. Buka **Gudang**.
+2. Di **Tambah Rak**, isi **Kode Rak** (misalnya `A1`) dan **Keterangan** (misalnya "Rak bendera, depan kiri").
+3. Di **Tempatkan Barang**, pilih **Barang** dan **Rak**, klik **Simpan Lokasi**.
+
+## 4. Pekerjaan harian petugas
+
+### Restok (barang datang dari pemasok)
+1. Buka **Stok**, bagian **Transaksi Restok / Pembelian**.
+2. Isi **Pemasok**. **Nomor nota / referensi** dan **Catatan** boleh dikosongkan.
+3. Untuk setiap barang: pilih **Barang**, isi **Jumlah** dan **Harga beli / unit**. Klik **Tambah barang** bila barangnya lebih dari satu.
+4. Klik **Simpan Transaksi Restok**. Stok langsung bertambah, dan transaksinya muncul di **Riwayat Transaksi Restok**.
+
+### Barang keluar dan koreksi stok
+Dipakai untuk barang yang keluar **bukan karena dijual**, misalnya rusak, hilang, atau dipinjam.
+1. Buka **Stok**, bagian **Barang Keluar / Penyesuaian**.
+2. Pilih barang dan jenisnya:
+   - **Barang keluar:** isi jumlah yang keluar.
+   - **Penyesuaian (+/-):** isi selisihnya. Angka negatif untuk mengurangi (misalnya `-2`), positif untuk menambah.
+3. Selalu isi catatan alasannya, misalnya "Rusak saat dipajang" atau "Hasil hitung fisik 18 Des".
+
+Stok tidak bisa dibuat minus. Kalau ditolak, periksa lagi jumlah stok di aplikasi.
+
+### Mencari lokasi barang
+1. Buka **Gudang**, bagian **Cari Lokasi Barang**.
+2. Ketik sebagian nama barang, misalnya `bendera`.
+3. Hasilnya menampilkan kode rak dan stok. Klik **Cetak label** untuk mencetak label rak barang itu.
+
+## 5. Melayani pembeli di kasir
+
+1. Buka **Kasir**.
+2. Pilih **Barang**, isi **Jumlah**, klik **Tambahkan**. Ulangi untuk barang lain.
+   - Barang yang stoknya habis tidak bisa dipilih.
+   - Salah masukkan barang? Klik **×** di baris keranjang untuk menghapusnya.
+3. Periksa **Total**.
+4. Ketik **Uang dibayar**. **Kembalian** langsung tampil di bawahnya. Kalau pembeli membayar pas, klik **Uang pas**.
+5. Klik **Proses Pembayaran**. Muncul kotak **Konfirmasi pembayaran** berisi total, tunai, dan kembalian.
+6. Cocokkan dengan uang di tangan, lalu klik **Ya, proses**. Kalau ada yang salah, klik **Kembali** dan perbaiki.
+7. Nota tampil. Klik **Cetak nota** untuk dicetak atau **Unduh nota** untuk disimpan atau dikirim ke pembeli.
+
+Stok barang langsung berkurang setelah **Ya, proses** diklik. Transaksi yang sudah diproses tidak bisa dibatalkan dari aplikasi. Kalau terjadi kesalahan, laporkan ke pemilik dan catat koreksi stok dengan alasannya.
+
+## 6. Daftar belanja
+
+1. Buka **Stok**, lihat bagian **Stok Menipis / Daftar Belanja**.
+2. Kolom **Saran beli** menunjukkan jumlah yang disarankan untuk dibeli, yaitu sampai stok menjadi dua kali stok minimum.
+3. Klik **Cetak** untuk mencetak daftar dengan kotak centang, atau **Unduh CSV** untuk dibuka di Excel.
+
+## 7. SOP
+
+### SOP harian
+
+| Waktu | Kegiatan | Petugas |
+|---|---|---|
+| Buka toko | Nyalakan komputer dan Docker Desktop, buka aplikasi, login | Petugas |
+| Buka toko | Lihat **Ringkasan** dan angka di menu **Stok**. Laporkan barang yang perlu direstok ke pemilik | Petugas |
+| Setiap penjualan | Catat lewat **Kasir**, jangan dicatat manual saja | Petugas |
+| Barang datang | Catat restok di hari yang sama, sesuai nota pemasok | Petugas |
+| Barang rusak / hilang | Catat barang keluar atau koreksi dengan alasan | Petugas |
+| Tutup toko | Klik **Keluar** | Petugas |
+
+### SOP mingguan
+
+| Kegiatan | Petugas |
+|---|---|
+| Cetak daftar belanja dan putuskan barang yang dibeli | Pemilik |
+| Jalankan checklist verifikasi lokasi barang (di bawah) untuk satu atau dua rak | Petugas |
+| Salin folder `backups/` ke flashdisk atau penyimpanan cloud | Pemilik |
+
+### Checklist verifikasi lokasi barang
+
+Lakukan bergiliran per rak, supaya semua rak terperiksa setiap bulan.
+
+1. Di **Gudang**, catat semua barang yang tercatat di rak yang diperiksa.
+2. Datangi rak tersebut dan centang setiap barang:
+
+| ☐ | Pemeriksaan |
+|---|---|
+| ☐ | Barang ada di rak sesuai catatan aplikasi |
+| ☐ | Label rak terpasang dan terbaca |
+| ☐ | Jumlah fisik sama dengan stok di aplikasi |
+| ☐ | Tidak ada barang lain di rak ini yang belum tercatat |
+
+3. Kalau barang ada di rak lain: pemilik memperbarui lokasinya lewat **Tempatkan Barang**.
+4. Kalau jumlah fisik berbeda: catat **Penyesuaian** sebesar selisihnya, dengan catatan "Verifikasi rak <kode>, <tanggal>".
+5. Kalau label rusak: cetak ulang lewat **Cetak label**.
+
+### Masa percobaan
+
+Selama masa percobaan, aplikasi dijalankan berdampingan dengan catatan manual yang biasa dipakai toko. Setiap akhir hari, cocokkan total penjualan di aplikasi dengan catatan manual. Kalau ada perbedaan, catat dan laporkan ke tim pengembang.
+
+## 8. Kalau ada masalah
+
+| Masalah | Yang dilakukan |
+|---|---|
+| Halaman tidak terbuka | Pastikan Docker Desktop berjalan. Tunggu 1 menit setelah komputer dinyalakan, lalu muat ulang halaman |
+| "Belum login" atau "Token tidak valid" | Login ulang. Token login berlaku 8 jam |
+| "Terlalu banyak percobaan login" | Tunggu 15 menit |
+| Jendela cetak tidak muncul | Izinkan pop-up di browser untuk `localhost:8080` |
+| Lupa password | Hubungi tim pengembang. Ganti password belum bisa dilakukan dari aplikasi |
+| Data hilang atau salah | Jangan input apa-apa lagi. Hubungi tim pengembang untuk memulihkan dari backup |
