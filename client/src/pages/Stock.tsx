@@ -6,9 +6,10 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { api } from '@/lib/api'
+import { downloadShoppingList, printShoppingList } from '@/lib/shopping-list'
 
 type Product = { id: number; name: string; sku: string; stock: number }
-type LowStock = { id: number; name: string; sku: string; stock: number; minStock: number; shortfall: number }
+type LowStock = { id: number; name: string; sku: string; stock: number; minStock: number; shortfall: number; suggestedOrder: number }
 type PurchaseLineForm = { productId: string; quantity: string; unitCost: string }
 type PurchaseForm = {
   supplierName: string
@@ -220,18 +221,26 @@ export default function Stock() {
 
         <div className="space-y-4">
           <Card>
-            <CardHeader><CardTitle>Stok Menipis</CardTitle></CardHeader>
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
+              <CardTitle>Stok Menipis / Daftar Belanja</CardTitle>
+              {lowStock.length > 0 && (
+                <div className="flex gap-2">
+                  <Button type="button" size="sm" variant="outline" onClick={() => { if (!printShoppingList(lowStock)) window.alert('Jendela cetak diblokir browser. Izinkan pop-up lalu coba lagi.') }}>Cetak</Button>
+                  <Button type="button" size="sm" variant="outline" onClick={() => downloadShoppingList(lowStock)}>Unduh CSV</Button>
+                </div>
+              )}
+            </CardHeader>
             <CardContent>
               {loading ? <p className="text-sm text-muted-foreground">Memuat stok...</p> : lowStock.length === 0 ? (
                 <p className="text-sm text-muted-foreground">Tidak ada barang yang perlu direstok.</p>
               ) : (
                 <Table>
-                  <TableHeader><TableRow><TableHead>Barang</TableHead><TableHead className="text-right">Stok</TableHead><TableHead className="text-right">Kurang</TableHead></TableRow></TableHeader>
+                  <TableHeader><TableRow><TableHead>Barang</TableHead><TableHead className="text-right">Stok</TableHead><TableHead className="text-right">Saran beli</TableHead></TableRow></TableHeader>
                   <TableBody>{lowStock.map((product) => (
                     <TableRow key={product.id}>
                       <TableCell><p>{product.name}</p><p className="text-xs text-muted-foreground">{product.sku}</p></TableCell>
                       <TableCell className="text-right">{product.stock} / {product.minStock}</TableCell>
-                      <TableCell className="text-right">{product.shortfall}</TableCell>
+                      <TableCell className="text-right font-semibold">{product.suggestedOrder}</TableCell>
                     </TableRow>
                   ))}</TableBody>
                 </Table>

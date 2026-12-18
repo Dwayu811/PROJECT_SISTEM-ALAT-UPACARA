@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { db } from './prisma/db.js';
 import { requireAuth, requireRole } from './middleware.js';
 import { stockByProduct } from './catalog.js';
+import { buildLowStockList } from './low-stock.js';
 
 export const warehouseRouter = Router();
 warehouseRouter.use(requireAuth);
@@ -81,12 +82,6 @@ warehouseRouter.get('/low-stock', async (_req, res) => {
     db.orm.public.Product.all(),
     stockByProduct(),
   ]);
-  const low = products
-    .map((p) => {
-      const s = stock.get(p.id) ?? 0;
-      return { id: p.id, name: p.name, sku: p.sku, stock: s, minStock: p.minStock, shortfall: p.minStock - s };
-    })
-    .filter((p) => p.stock <= p.minStock)
-    .sort((a, b) => b.shortfall - a.shortfall);
+  const low = buildLowStockList(products, stock);
   res.json(low);
 });
