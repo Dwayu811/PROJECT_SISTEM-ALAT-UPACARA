@@ -42,6 +42,11 @@ Kalau salah password 10 kali, login dikunci 15 menit. Tunggu, lalu coba lagi.
 
 Barang baru stoknya 0. Masukkan stok awal lewat restok (bagian 4).
 
+### Mencetak label QR barang
+1. Buka **Barang**.
+2. Klik **QR** di baris barang untuk mencetak satu label, atau **Cetak semua QR** untuk semua barang sekaligus (3 label per baris di kertas A4).
+3. Gunting dan tempel label di barang atau di raknya. QR berisi kode SKU barang, dipakai saat scan di kasir.
+
 **Stok min.** adalah batas stok terendah. Kalau stok sama atau di bawah angka ini, barang masuk daftar belanja.
 
 ### Menambah rak dan menempatkan barang
@@ -75,7 +80,10 @@ Stok tidak bisa dibuat minus. Kalau ditolak, periksa lagi jumlah stok di aplikas
 ## 5. Melayani pembeli di kasir
 
 1. Buka **Kasir**.
-2. Pilih **Barang**, isi **Jumlah**, klik **Tambahkan**. Ulangi untuk barang lain.
+2. Masukkan barang dengan salah satu cara berikut, lalu ulangi untuk barang lain:
+   - **Scan QR:** klik **Scan QR**, izinkan kamera bila diminta, lalu arahkan kamera ke label QR barang. Barang otomatis terpilih dan kursor pindah ke **Jumlah**. Ketik jumlahnya lalu tekan Enter. Kamera tetap terbuka untuk barang berikutnya; klik **Tutup kamera** bila sudah selesai.
+   - **Kode / SKU:** ketik kode barang, atau scan dengan scanner barcode USB, lalu tekan Enter. Setelah itu isi **Jumlah** dan tekan Enter.
+   - **Manual:** pilih **Barang**, isi **Jumlah**, klik **Tambahkan**.
    - Barang yang stoknya habis tidak bisa dipilih.
    - Salah masukkan barang? Klik **×** di baris keranjang untuk menghapusnya.
 3. Periksa **Total**.
@@ -142,6 +150,8 @@ Selama masa percobaan, aplikasi dijalankan berdampingan dengan catatan manual ya
 | Halaman tidak terbuka | Pastikan Docker Desktop berjalan. Tunggu 1 menit setelah komputer dinyalakan, lalu muat ulang halaman |
 | "Belum login" atau "Token tidak valid" | Login ulang. Token login berlaku 8 jam |
 | "Terlalu banyak percobaan login" | Tunggu 15 menit |
+| Kamera tidak bisa dibuka di kasir | Kamera hanya bisa dipakai di komputer yang menjalankan aplikasi (alamat `localhost`). Di HP lewat alamat IP Wi-Fi, browser menolak kamera. Pakai kolom **Kode / SKU** atau pilih barang manual |
+| "Izin kamera ditolak" | Klik ikon gembok di address bar, izinkan Kamera, lalu muat ulang halaman |
 | Jendela cetak tidak muncul | Izinkan pop-up di browser untuk `localhost:8080` |
 | Lupa password | Hubungi tim pengembang. Ganti password belum bisa dilakukan dari aplikasi |
 | Data hilang atau salah | Jangan input apa-apa lagi. Hubungi tim pengembang untuk memulihkan dari backup |

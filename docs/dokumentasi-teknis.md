@@ -45,7 +45,9 @@ Browser ──► nginx (container web, port 8080)
 ├── client/                 Frontend React
 │   ├── src/pages/          Halaman: Login, Dashboard, Products, Stock, Warehouse, Sales
 │   ├── src/components/     AppLayout (navigasi) dan komponen UI
-│   ├── src/lib/            api.ts (pemanggil API + token), shopping-list.ts (cetak/CSV daftar belanja)
+│   ├── src/components/QrScanner.tsx  Scan QR lewat kamera (BarcodeDetector, cadangan jsQR)
+│   ├── src/lib/            api.ts (pemanggil API + token), print.ts (jendela cetak),
+│   │                       shopping-list.ts (daftar belanja), qr-labels.ts (label QR barang)
 │   └── nginx.conf          Konfigurasi nginx + header keamanan
 ├── server/                 Backend Express
 │   ├── src/index.ts        Titik masuk: middleware keamanan, rate limit, router
@@ -171,15 +173,25 @@ npm exec tsc -- --noEmit # cek tipe
 
 Detail kasus uji dan cara menjalankan uji integrasi ada di [rencana-uji.md](rencana-uji.md). CI GitHub Actions menjalankan cek tipe dan build Docker setiap push ke `main`.
 
-## 10. Keamanan
+## 10. QR barang dan scan di kasir
+
+- Isi QR = SKU barang, tanpa awalan. Jadi scanner barcode USB yang membaca QR juga menghasilkan SKU dan bisa dipakai di kolom **Kode / SKU** kasir.
+- Label QR dibuat di browser dengan library `qrcode` sebagai SVG. Pembuatannya sinkron supaya jendela cetak terbuka langsung saat tombol diklik dan tidak diblokir sebagai pop-up.
+- Kasir mencocokkan hasil scan dengan SKU tanpa membedakan huruf besar dan kecil.
+- Scanner memakai `BarcodeDetector` bawaan browser bila tersedia (Chrome dan Edge), selain itu decoding dengan `jsQR` dari gambar kamera yang diperkecil ke lebar 640 px. Kode yang sama diabaikan selama 2 detik supaya tidak terbaca berkali-kali.
+- **Batasan kamera:** browser hanya mengizinkan kamera di secure context, yaitu `localhost` atau HTTPS. Selama aplikasi hanya di localhost, scan kamera jalan di komputer yang menjalankan aplikasi. Untuk scan dengan HP, aplikasi harus dilayani lewat HTTPS.
+- Header `Permissions-Policy` di nginx mengizinkan `camera=(self)`.
+
+## 11. Keamanan
 
 - Password di-hash dengan bcrypt. Token JWT berlaku 8 jam dan disimpan di `localStorage` browser.
 - Login gagal dibatasi 10 kali per 15 menit per IP. Semua API dibatasi 300 request per menit per IP.
+- Fitur cetak tidak memakai `<script>` inline di jendela cetak karena CSP memblokirnya. Dialog cetak dipanggil dari halaman utama lewat `printHtml` di `client/src/lib/print.ts`.
 - Header keamanan dipasang di nginx (CSP, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy) dan di API (helmet).
 - Database hanya bisa diakses dari komputer yang menjalankan Docker (`127.0.0.1:5432`).
 - Batasan saat ini: aplikasi masih HTTP dan hanya untuk localhost. Sebelum dibuka ke jaringan lain atau internet, pasang HTTPS dan aktifkan header HSTS yang sudah disiapkan (dikomentari) di `client/nginx.conf`.
 
-## 11. Backup dan pemulihan
+## 12. Backup dan pemulihan
 
 Backup manual:
 
@@ -205,7 +217,7 @@ Pemulihan:
 
 Skrip meminta konfirmasi, membuat backup keadaan sekarang dulu, lalu mengganti isi database dengan isi file backup.
 
-## 12. Hal yang belum dikerjakan
+## 13. Hal yang belum dikerjakan
 
 - Hosting produksi, domain, dan HTTPS (#39). Aplikasi sengaja masih di localhost.
 - Data barang dan stok asli dari pemilik. Saat ini baru tersedia data contoh (`npm run seed:demo`).

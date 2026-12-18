@@ -64,6 +64,7 @@ Prioritas: T = tinggi, S = sedang, R = rendah. Hasil diisi: Lulus / Gagal / Tida
 | BR-02 | S | Tambah kategori dengan nama yang sudah ada | Ditolak dengan pesan kategori sudah ada | | |
 | BR-03 | T | Tambah barang dengan memilih kategori dari daftar | Barang muncul di daftar dengan stok 0 | | |
 | BR-04 | S | Tambah barang dengan SKU yang sudah dipakai | Ditolak dengan pesan SKU sudah dipakai | | |
+| BR-05 | S | Klik **QR** di satu barang, lalu **Cetak semua QR** | Jendela cetak berisi label dengan QR, nama, SKU, dan harga | | |
 
 ### 5.3 Stok
 
@@ -100,6 +101,9 @@ Prioritas: T = tinggi, S = sedang, R = rendah. Hasil diisi: Lulus / Gagal / Tida
 | KS-08 | T | Di konfirmasi klik Ya, proses | Nota tampil, stok barang berkurang sesuai jumlah | | |
 | KS-09 | S | Klik Uang pas | Uang dibayar terisi sama dengan total, kembalian Rp 0 | | |
 | KS-10 | S | Unduh nota dan cetak nota | File nota terunduh, jendela cetak berisi isi nota yang sama | | |
+| KS-12 | T | Klik **Scan QR** di komputer yang menjalankan aplikasi, arahkan ke label QR | Barang terpilih, kursor di kolom Jumlah; Enter menambahkan ke keranjang | | |
+| KS-13 | S | Ketik SKU di kolom **Kode / SKU** lalu Enter, juga dengan kode yang tidak ada | Barang terpilih; kode tidak ada ditolak dengan pesan jelas | | |
+| KS-14 | S | Tolak izin kamera, lalu klik **Scan QR** | Tampil pesan izin kamera ditolak, kasir tetap bisa dipakai | | |
 | KS-11 | T | Ulangi KS-01 sampai KS-08 di HP | Semua tombol dan kolom bisa dipakai tanpa geser ke samping | | |
 
 ### 5.6 Ringkasan

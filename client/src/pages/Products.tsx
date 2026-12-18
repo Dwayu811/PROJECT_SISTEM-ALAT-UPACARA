@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/table'
 import { api, getUser } from '@/lib/api'
 import AppLayout from '@/components/AppLayout'
+import { printQrLabels } from '@/lib/qr-labels'
 
 type Product = {
   id: number
@@ -43,6 +44,15 @@ export default function Products() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [categoryName, setCategoryName] = useState('')
+  function printQr(items: Product[]) {
+    if (items.length === 0) return
+    setError('')
+    try {
+      if (!printQrLabels(items)) setError('Jendela cetak diblokir browser. Izinkan pop-up lalu coba lagi.')
+    } catch {
+      setError('Gagal membuat QR')
+    }
+  }
   const [form, setForm] = useState({
     name: '',
     sku: '',
@@ -155,15 +165,20 @@ export default function Products() {
         </div>}
 
         <Card>
-          <CardHeader><CardTitle>Daftar Barang</CardTitle></CardHeader>
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
+            <CardTitle>Daftar Barang</CardTitle>
+            <Button type="button" size="sm" variant="outline" disabled={products.length === 0} onClick={() => printQr(products)}>
+              Cetak semua QR
+            </Button>
+          </CardHeader>
           <CardContent>
             {loading && <p>Memuat...</p>}
             {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
             {!loading && !error && (
               <Table>
-                <TableHeader><TableRow><TableHead>Nama</TableHead><TableHead>SKU</TableHead><TableHead className="text-right">Harga</TableHead><TableHead className="text-right">Stok</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
+                <TableHeader><TableRow><TableHead>Nama</TableHead><TableHead>SKU</TableHead><TableHead className="text-right">Harga</TableHead><TableHead className="text-right">Stok</TableHead><TableHead>Status</TableHead><TableHead className="text-right">QR</TableHead></TableRow></TableHeader>
                 <TableBody>{products.map((p) => (
-                  <TableRow key={p.id}><TableCell>{p.name}</TableCell><TableCell>{p.sku}</TableCell><TableCell className="text-right">{rupiah(p.price)}</TableCell><TableCell className="text-right">{p.stock}</TableCell><TableCell>{p.lowStock ? <span className="rounded bg-red-100 px-2 py-1 text-xs text-red-700">Stok menipis</span> : <span className="rounded bg-green-100 px-2 py-1 text-xs text-green-700">Aman</span>}</TableCell></TableRow>
+                  <TableRow key={p.id}><TableCell>{p.name}</TableCell><TableCell>{p.sku}</TableCell><TableCell className="text-right">{rupiah(p.price)}</TableCell><TableCell className="text-right">{p.stock}</TableCell><TableCell>{p.lowStock ? <span className="rounded bg-red-100 px-2 py-1 text-xs text-red-700">Stok menipis</span> : <span className="rounded bg-green-100 px-2 py-1 text-xs text-green-700">Aman</span>}</TableCell><TableCell className="text-right"><Button type="button" size="sm" variant="ghost" aria-label={`Cetak QR ${p.name}`} onClick={() => printQr([p])}>QR</Button></TableCell></TableRow>
                 ))}</TableBody>
               </Table>
             )}
