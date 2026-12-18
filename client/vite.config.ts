@@ -11,4 +11,10 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  server: {
+    // Dev: teruskan /api ke server Express agar tidak perlu CORS.
+    proxy: {
+      '/api': 'http://localhost:3000',
+    },
+  },
 })
