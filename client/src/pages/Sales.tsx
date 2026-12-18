@@ -29,6 +29,7 @@ export default function Sales() {
   const [error, setError] = useState('')
   const [receipt, setReceipt] = useState<Receipt | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [confirming, setConfirming] = useState(false)
 
   useEffect(() => {
     api<Product[]>('/products')
@@ -41,7 +42,17 @@ export default function Sales() {
     setError('')
     const product = products.find((p) => p.id === Number(productId))
     const amount = Number(quantity)
-    if (!product || amount < 1) return
+    if (!product || !Number.isInteger(amount) || amount < 1) {
+      setError('Pilih barang dan isi jumlah minimal 1.')
+      return
+    }
+    const inCart = cart.find((item) => item.productId === product.id)?.quantity ?? 0
+    if (inCart + amount > product.stock) {
+      setError(`Stok ${product.name} tidak cukup. Tersisa ${product.stock}, di keranjang ${inCart}.`)
+      return
+    }
+    setConfirming(false)
+    setReceipt(null)
     setCart((current) => {
       const existing = current.find((item) => item.productId === product.id)
       if (existing) {
@@ -51,10 +62,33 @@ export default function Sales() {
     })
   }
 
-  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
+  function removeItem(productId: number) {
+    setConfirming(false)
+    setCart((current) => current.filter((item) => item.productId !== productId))
+  }
 
-  async function checkout(e: FormEvent) {
+  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
+  const paidAmount = paid === '' ? null : Number(paid)
+  const change = paidAmount === null ? null : paidAmount - total
+
+  // Langkah 1: periksa uang dibayar, lalu tampilkan ringkasan untuk dikonfirmasi.
+  function reviewCheckout(e: FormEvent) {
     e.preventDefault()
+    setError('')
+    if (cart.length === 0) return
+    if (paidAmount === null || !Number.isInteger(paidAmount) || paidAmount < 0) {
+      setError('Isi uang dibayar dengan angka bulat.')
+      return
+    }
+    if (paidAmount < total) {
+      setError(`Uang kurang ${rupiah(total - paidAmount)}.`)
+      return
+    }
+    setConfirming(true)
+  }
+
+  // Langkah 2: simpan transaksi setelah kasir mengonfirmasi.
+  async function checkout() {
     setError('')
     setSubmitting(true)
     try {
@@ -81,6 +115,7 @@ export default function Sales() {
       setReceipt(fallbackReceipt)
       setCart([])
       setPaid('')
+      setConfirming(false)
       try {
         setReceipt(await api<Receipt>(`/sales/${result.saleId}`))
       } catch {
@@ -92,6 +127,7 @@ export default function Sales() {
         setError((current) => current ? `${current} Gagal memperbarui daftar barang.` : 'Transaksi berhasil, tetapi daftar barang gagal diperbarui.')
       }
     } catch (err) {
+      setConfirming(false)
       setError(err instanceof Error ? err.message : 'Transaksi gagal')
     } finally {
       setSubmitting(false)
@@ -132,10 +168,10 @@ export default function Sales() {
         <Card>
           <CardHeader><CardTitle>Tambah Barang</CardTitle></CardHeader>
           <CardContent>
-            <form onSubmit={addItem} className="flex flex-wrap items-end gap-2">
-              <div className="min-w-52 flex-1 space-y-1"><Label>Barang</Label><select className="h-8 w-full rounded-lg border px-2" value={productId} onChange={(e) => setProductId(e.target.value)} required><option value="">Pilih barang</option>{products.map((p) => <option key={p.id} value={p.id} disabled={p.stock <= 0}>{p.name} · {rupiah(p.price)} · stok {p.stock}</option>)}</select></div>
-              <div className="w-24 space-y-1"><Label>Jumlah</Label><Input type="number" min="1" value={quantity} onChange={(e) => setQuantity(e.target.value)} /></div>
-              <Button type="submit">Tambahkan</Button>
+            <form onSubmit={addItem} className="grid gap-2 sm:flex sm:flex-wrap sm:items-end">
+              <div className="space-y-1 sm:min-w-52 sm:flex-1"><Label>Barang</Label><select className="h-10 w-full rounded-lg border bg-background px-2 sm:h-8" value={productId} onChange={(e) => setProductId(e.target.value)} required><option value="">Pilih barang</option>{products.map((p) => <option key={p.id} value={p.id} disabled={p.stock <= 0}>{p.name} · {rupiah(p.price)} · stok {p.stock}</option>)}</select></div>
+              <div className="space-y-1 sm:w-24"><Label>Jumlah</Label><Input type="number" inputMode="numeric" min="1" value={quantity} onChange={(e) => setQuantity(e.target.value)} /></div>
+              <Button type="submit" className="h-10 sm:h-8">Tambahkan</Button>
             </form>
           </CardContent>
         </Card>
@@ -145,15 +181,36 @@ export default function Sales() {
           <CardContent>
             {cart.length === 0 ? <p className="text-muted-foreground">Belum ada barang.</p> : (
               <Table>
-                <TableHeader><TableRow><TableHead>Barang</TableHead><TableHead className="text-right">Qty</TableHead><TableHead className="text-right">Subtotal</TableHead></TableRow></TableHeader>
-                <TableBody>{cart.map((item) => <TableRow key={item.productId}><TableCell>{item.name}</TableCell><TableCell className="text-right">{item.quantity}</TableCell><TableCell className="text-right">{rupiah(item.price * item.quantity)}</TableCell></TableRow>)}</TableBody>
+                <TableHeader><TableRow><TableHead>Barang</TableHead><TableHead className="text-right">Qty</TableHead><TableHead className="text-right">Subtotal</TableHead><TableHead className="w-8"><span className="sr-only">Hapus</span></TableHead></TableRow></TableHeader>
+                <TableBody>{cart.map((item) => <TableRow key={item.productId}><TableCell className="whitespace-normal">{item.name}</TableCell><TableCell className="text-right">{item.quantity}</TableCell><TableCell className="text-right">{rupiah(item.price * item.quantity)}</TableCell><TableCell className="text-right"><Button type="button" size="sm" variant="ghost" aria-label={`Hapus ${item.name}`} disabled={submitting} onClick={() => removeItem(item.productId)}>×</Button></TableCell></TableRow>)}</TableBody>
               </Table>
             )}
             <div className="mt-4 border-t pt-4">
               <div className="mb-3 flex justify-between text-lg font-semibold"><span>Total</span><span>{rupiah(total)}</span></div>
-              <form onSubmit={checkout} className="space-y-3">
-                <div className="space-y-1"><Label>Uang dibayar</Label><Input type="number" min="0" value={paid} onChange={(e) => setPaid(e.target.value)} required /></div>
-                {error && <p className="text-sm text-red-600">{error}</p>}
+              <form onSubmit={reviewCheckout} className="space-y-3">
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between"><Label>Uang dibayar</Label><Button type="button" size="sm" variant="ghost" disabled={cart.length === 0 || submitting} onClick={() => { setConfirming(false); setPaid(String(total)) }}>Uang pas</Button></div>
+                  <Input type="number" inputMode="numeric" min="0" value={paid} disabled={submitting} onChange={(e) => { setConfirming(false); setPaid(e.target.value) }} required />
+                </div>
+                {cart.length > 0 && change !== null && (
+                  <div className={`flex justify-between rounded-lg px-3 py-2 text-sm font-medium ${change >= 0 ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700'}`} aria-live="polite">
+                    <span>{change >= 0 ? 'Kembalian' : 'Uang kurang'}</span><span>{rupiah(Math.abs(change))}</span>
+                  </div>
+                )}
+                {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
+                {confirming && change !== null && (
+                  <div className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="dialog" aria-label="Konfirmasi pembayaran">
+                    <p className="font-semibold">Konfirmasi pembayaran</p>
+                    <p className="flex justify-between"><span>{cart.reduce((n, item) => n + item.quantity, 0)} barang</span><span>Total {rupiah(total)}</span></p>
+                    <p className="flex justify-between"><span>Tunai</span><span>{rupiah(paidAmount ?? 0)}</span></p>
+                    <p className="flex justify-between font-semibold"><span>Kembalian</span><span>{rupiah(change)}</span></p>
+                    <p className="text-xs">Stok akan langsung dipotong setelah diproses.</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button type="button" variant="outline" disabled={submitting} onClick={() => setConfirming(false)}>Kembali</Button>
+                      <Button type="button" disabled={submitting} onClick={checkout}>{submitting ? 'Memproses...' : 'Ya, proses'}</Button>
+                    </div>
+                  </div>
+                )}
                 {receipt && <div className="rounded-lg bg-green-50 p-3 text-sm text-green-800">
                   <p className="font-semibold">Nota transaksi #{receipt.id}</p>
                   <p>{new Date(receipt.createdAt).toLocaleString('id-ID')}</p>
@@ -161,9 +218,9 @@ export default function Sales() {
                   <p>Total: {rupiah(receipt.total)}</p>
                   <p>Tunai: {rupiah(receipt.paid)}</p>
                   <p>Kembalian: {rupiah(receipt.change)}</p>
-                  <div className="mt-3 flex gap-2"><Button type="button" size="sm" variant="outline" onClick={downloadReceipt}>Unduh nota</Button><Button type="button" size="sm" variant="outline" onClick={printReceipt}>Cetak nota</Button></div>
+                  <div className="mt-3 flex flex-wrap gap-2"><Button type="button" size="sm" variant="outline" onClick={downloadReceipt}>Unduh nota</Button><Button type="button" size="sm" variant="outline" onClick={printReceipt}>Cetak nota</Button></div>
                 </div>}
-                <Button type="submit" className="w-full" disabled={cart.length === 0 || submitting}>{submitting ? 'Memproses...' : 'Proses Pembayaran'}</Button>
+                {!confirming && <Button type="submit" className="h-10 w-full" disabled={cart.length === 0 || submitting}>Proses Pembayaran</Button>}
               </form>
             </div>
           </CardContent>
