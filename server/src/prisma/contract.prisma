@@ -34,6 +34,8 @@ model Product {
   id         Int                @id @default(autoincrement())
   name       String
   sku        String             @unique
+  // Kode permanen yang dicetak di label QR. Diisi otomatis, tidak pernah diubah.
+  qrCode     String?            @unique
   price      Int
   minStock   Int                @default(0)
   category   Category           @relation(fields: [categoryId], references: [id])

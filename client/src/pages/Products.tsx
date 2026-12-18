@@ -19,6 +19,7 @@ type Product = {
   id: number
   name: string
   sku: string
+  qrCode: string | null
   price: number
   minStock: number
   stock: number
@@ -178,7 +179,7 @@ export default function Products() {
               <Table>
                 <TableHeader><TableRow><TableHead>Nama</TableHead><TableHead>SKU</TableHead><TableHead className="text-right">Harga</TableHead><TableHead className="text-right">Stok</TableHead><TableHead>Status</TableHead><TableHead className="text-right">QR</TableHead></TableRow></TableHeader>
                 <TableBody>{products.map((p) => (
-                  <TableRow key={p.id}><TableCell>{p.name}</TableCell><TableCell>{p.sku}</TableCell><TableCell className="text-right">{rupiah(p.price)}</TableCell><TableCell className="text-right">{p.stock}</TableCell><TableCell>{p.lowStock ? <span className="rounded bg-red-100 px-2 py-1 text-xs text-red-700">Stok menipis</span> : <span className="rounded bg-green-100 px-2 py-1 text-xs text-green-700">Aman</span>}</TableCell><TableCell className="text-right"><Button type="button" size="sm" variant="ghost" aria-label={`Cetak QR ${p.name}`} onClick={() => printQr([p])}>QR</Button></TableCell></TableRow>
+                  <TableRow key={p.id}><TableCell>{p.name}</TableCell><TableCell><p>{p.sku}</p>{p.qrCode && <p className="font-mono text-xs text-muted-foreground" title="Kode QR permanen">{p.qrCode}</p>}</TableCell><TableCell className="text-right">{rupiah(p.price)}</TableCell><TableCell className="text-right">{p.stock}</TableCell><TableCell>{p.lowStock ? <span className="rounded bg-red-100 px-2 py-1 text-xs text-red-700">Stok menipis</span> : <span className="rounded bg-green-100 px-2 py-1 text-xs text-green-700">Aman</span>}</TableCell><TableCell className="text-right"><Button type="button" size="sm" variant="ghost" aria-label={`Cetak QR ${p.name}`} onClick={() => printQr([p])}>QR</Button></TableCell></TableRow>
                 ))}</TableBody>
               </Table>
             )}

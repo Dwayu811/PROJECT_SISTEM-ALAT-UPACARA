@@ -78,7 +78,7 @@ Skema lengkap ada di `server/src/prisma/contract.prisma`.
 | `User` | Akun, `role` = `OWNER` atau `STAFF`, password dalam bentuk hash bcrypt | |
 | `Category` | Kategori barang, nama unik | punya banyak `Product` |
 | `Rack` | Rak gudang, `code` unik | punya banyak `Product` |
-| `Product` | Nama, `sku` unik, `price`, `minStock` | milik satu `Category`, boleh di satu `Rack` |
+| `Product` | Nama, `sku` unik, `qrCode` unik (kode label QR permanen), `price`, `minStock` | milik satu `Category`, boleh di satu `Rack` |
 | `StockMovement` | Pergerakan stok: `type` `IN` / `OUT` / `ADJUST`, `quantity`, catatan | ke `Product`, `User`, opsional `Purchase` |
 | `Purchase`, `PurchaseItem` | Transaksi restok dari pemasok dan barisnya | |
 | `Sale`, `SaleItem` | Transaksi kasir (`total`, `paid`, `change`) dan barisnya | |
@@ -175,9 +175,11 @@ Detail kasus uji dan cara menjalankan uji integrasi ada di [rencana-uji.md](renc
 
 ## 10. QR barang dan scan di kasir
 
-- Isi QR = SKU barang, tanpa awalan. Jadi scanner barcode USB yang membaca QR juga menghasilkan SKU dan bisa dipakai di kolom **Kode / SKU** kasir.
+- Setiap barang punya **kode QR permanen** di kolom `Product.qrCode`, format `TAU-` + 8 karakter acak (tanpa 0, O, 1, I, L, U supaya mudah dibaca), misalnya `TAU-5TP3BHY4`. Kode unik di database.
+- Kode dibuat sekali saat barang dibuat (`POST /products`, `seed:demo`) dan **tidak pernah diubah**. Barang yang dibuat sebelum fitur ini diberi kode otomatis oleh `npm run seed` saat container API start; barang yang sudah punya kode dilewati. Kode lepas dari SKU, nama, dan harga, jadi label yang sudah dicetak tetap berlaku walaupun data barang berubah.
+- Kolom `qrCode` sengaja nullable supaya `prisma db init` bisa menambahkannya ke database yang sudah berisi data (hanya operasi tambah). Isinya selalu diisi oleh aplikasi.
+- Isi QR = kode permanen tersebut. Kasir mencocokkan hasil scan dengan kode QR dulu, lalu SKU, tanpa membedakan huruf besar dan kecil. Jadi kolom **Kode QR / SKU** di kasir juga menerima SKU dari scanner barcode USB atau label lama.
 - Label QR dibuat di browser dengan library `qrcode` sebagai SVG. Pembuatannya sinkron supaya jendela cetak terbuka langsung saat tombol diklik dan tidak diblokir sebagai pop-up.
-- Kasir mencocokkan hasil scan dengan SKU tanpa membedakan huruf besar dan kecil.
 - Scanner memakai `BarcodeDetector` bawaan browser bila tersedia (Chrome dan Edge), selain itu decoding dengan `jsQR` dari gambar kamera yang diperkecil ke lebar 640 px. Kode yang sama diabaikan selama 2 detik supaya tidak terbaca berkali-kali.
 - **Batasan kamera:** browser hanya mengizinkan kamera di secure context, yaitu `localhost` atau HTTPS. Selama aplikasi hanya di localhost, scan kamera jalan di komputer yang menjalankan aplikasi. Untuk scan dengan HP, aplikasi harus dilayani lewat HTTPS.
 - Header `Permissions-Policy` di nginx mengizinkan `camera=(self)`.

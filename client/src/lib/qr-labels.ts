@@ -1,9 +1,10 @@
-// Label QR barang untuk ditempel. Isi QR = SKU, supaya bisa dibaca kamera kasir
-// maupun scanner barcode biasa.
+// Label QR barang untuk ditempel. Isi QR = kode QR permanen barang (TAU-XXXXXXXX)
+// yang tersimpan di database dan tidak pernah berubah, jadi label tetap berlaku
+// walaupun nama, harga, atau SKU barang berubah.
 import QRCode from 'qrcode'
 import { escapeHtml, printHtml } from '@/lib/print'
 
-export type QrLabelProduct = { name: string; sku: string; price: number }
+export type QrLabelProduct = { name: string; sku: string; price: number; qrCode: string | null }
 
 const rupiah = (n: number) =>
   new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n)
@@ -25,12 +26,13 @@ export function qrSvg(text: string, margin = 2) {
 
 // Mengembalikan false jika pop-up diblokir browser.
 export function printQrLabels(products: readonly QrLabelProduct[]) {
-  const svgs = products.map((p) => qrSvg(p.sku))
+  const svgs = products.map((p) => qrSvg(p.qrCode ?? p.sku))
   const labels = products.map((p, i) => `
     <div class="label">
       <div class="qr">${svgs[i]}</div>
       <p class="name">${escapeHtml(p.name)}</p>
-      <p class="sku">${escapeHtml(p.sku)}</p>
+      <p class="code">${escapeHtml(p.qrCode ?? p.sku)}</p>
+      <p class="sku">SKU ${escapeHtml(p.sku)}</p>
       <p class="price">${rupiah(p.price)}</p>
     </div>`).join('')
   const title = products.length === 1 ? `QR ${escapeHtml(products[0]!.sku)}` : `Label QR (${products.length} barang)`
@@ -42,7 +44,8 @@ export function printQrLabels(products: readonly QrLabelProduct[]) {
     .qr svg{width:32mm;height:32mm}
     p{margin:1mm 0}
     .name{font-size:10pt;font-weight:bold;line-height:1.2}
-    .sku{font-family:monospace;font-size:10pt}
+    .code{font-family:monospace;font-size:10pt;letter-spacing:.5px}
+    .sku{font-size:8pt;color:#555}
     .price{font-size:9pt}
   </style><div class="sheet">${labels}</div></html>`, 'width=820,height=900')
 }

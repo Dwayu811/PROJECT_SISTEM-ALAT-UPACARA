@@ -4,6 +4,7 @@
 // dilewati, dan stok awal hanya dicatat untuk barang yang baru dibuat.
 import 'dotenv/config';
 import { db } from './prisma/db.js';
+import { withUniqueQrCode } from './qr-code.js';
 
 type DemoProduct = {
   sku: string;
@@ -81,14 +82,15 @@ async function seedDemo() {
   const created: { product: DemoProduct; id: number }[] = [];
   for (const product of products) {
     if (await db.orm.public.Product.where({ sku: product.sku }).first()) continue;
-    const row = await db.orm.public.Product.create({
+    const row = await withUniqueQrCode((qrCode) => db.orm.public.Product.create({
       sku: product.sku,
       name: product.name,
       price: product.price,
       minStock: product.minStock,
       categoryId: categoryId.get(product.category)!,
       rackId: rackId.get(product.rack)!,
-    });
+      qrCode,
+    }));
     created.push({ product, id: row.id });
   }
 

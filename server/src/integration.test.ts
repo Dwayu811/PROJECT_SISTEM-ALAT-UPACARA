@@ -69,6 +69,7 @@ describe('integrasi stok, gudang, dan kasir', { skip }, () => {
       body: { name: `Bendera ${tag}`, sku: tag, price: 15_000, minStock: 5, categoryId: category.body['id'] },
     });
     assert.equal(product.status, 201);
+    assert.match(String(product.body['qrCode']), /^TAU-[23456789A-Z]{8}$/, 'barang baru harus punya kode QR permanen');
     productId = product.body['id'] as number;
     assert.equal(await stockOf(), 0);
     assert.ok((await lowStock()).some((p) => p.id === productId), 'barang baru harus masuk daftar belanja');

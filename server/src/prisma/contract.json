@@ -165,6 +165,13 @@
                   "kind": "scalar"
                 }
               },
+              "qrCode": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "rackId": {
                 "nullable": true,
                 "type": {
@@ -288,6 +295,9 @@
                 },
                 "price": {
                   "column": "price"
+                },
+                "qrCode": {
+                  "column": "qrCode"
                 },
                 "rackId": {
                   "column": "rackId"
@@ -1195,6 +1205,11 @@
                   "dataType": "pg/int4",
                   "nullable": false
                 },
+                "qrCode": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "rackId": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -1281,6 +1296,11 @@
                 {
                   "columns": [
                     "sku"
+                  ]
+                },
+                {
+                  "columns": [
+                    "qrCode"
                   ]
                 }
               ]
@@ -1936,7 +1956,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ff515dd448ae3eb3bf1b762d596c0209826156599489cb53425f8cc86d049326"
+    "storageHash": "9ed5168a70ba1a9f4690143900d3e90c5511aa8e12308817502214347251917d"
   },
   "execution": {
     "executionHash": "8e200f4cc8c68a80dafe6ee9eac0be3aa453f40ef5d8b93f4796d0338bf74db3",
