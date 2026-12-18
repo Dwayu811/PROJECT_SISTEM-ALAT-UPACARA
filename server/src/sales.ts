@@ -3,11 +3,10 @@ import { z } from 'zod';
 import { db } from './prisma/db.js';
 import { requireAuth, type AuthUser } from './middleware.js';
 import { orderProductQuantitiesForLock, stockBalance } from './stock.js';
+import { SaleError, assertStockAvailable, calculateSale, mergeSaleItems, type SaleLine } from './checkout.js';
 
 export const salesRouter = Router();
 salesRouter.use(requireAuth);
-
-class SaleError extends Error {}
 
 const saleSchema = z.object({
   items: z
@@ -30,15 +29,11 @@ salesRouter.post('/sales', async (req, res) => {
   const user = res.locals['user'] as AuthUser;
   const { paid } = parsed.data;
 
-  // Gabungkan baris dengan barang yang sama
-  const qtyById = new Map<number, number>();
-  for (const it of parsed.data.items) {
-    qtyById.set(it.productId, (qtyById.get(it.productId) ?? 0) + it.quantity);
-  }
+  const qtyById = mergeSaleItems(parsed.data.items);
 
   try {
     const result = await db.transaction(async (tx) => {
-      const lines: { productId: number; name: string; price: number; quantity: number }[] = [];
+      const lines: SaleLine[] = [];
 
       for (const [productId, quantity] of orderProductQuantitiesForLock(qtyById)) {
         const product = await tx.orm.public.Product.where({ id: productId }).forNoKeyUpdate().first();
@@ -48,16 +43,11 @@ salesRouter.post('/sales', async (req, res) => {
           .select('type', 'quantity')
           .where({ productId })
           .all();
-        const stock = stockBalance(moves);
-        if (stock < quantity) {
-          throw new SaleError(`Stok ${product.name} tidak cukup (tersisa ${stock})`);
-        }
+        assertStockAvailable(product.name, stockBalance(moves), quantity);
         lines.push({ productId, name: product.name, price: product.price, quantity });
       }
 
-      const total = lines.reduce((sum, l) => sum + l.price * l.quantity, 0);
-      if (paid < total) throw new SaleError(`Uang kurang (total Rp ${total})`);
-      const change = paid - total;
+      const { total, change } = calculateSale(lines, paid);
 
       const sale = await tx.orm.public.Sale.create({ total, paid, change, userId: user.id });
 
