@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
+const API_URL = import.meta.env.VITE_API_URL || '/api'
 const TOKEN_KEY = 'toko_token'
 const USER_KEY = 'toko_user'
 
