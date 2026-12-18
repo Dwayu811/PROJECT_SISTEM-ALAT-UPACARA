@@ -5,17 +5,12 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { escapeHtml, printHtml } from '@/lib/print'
 import { api, getUser } from '@/lib/api'
 
 type Rack = { id: number; code: string; description?: string | null }
 type Product = { id: number; name: string; sku: string; stock: number }
 type LocationResult = { id: number; name: string; sku: string; stock: number; rackCode: string | null }
-
-function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (char) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  })[char] ?? char)
-}
 
 export default function Warehouse() {
   const canManage = getUser()?.role === 'OWNER'
@@ -59,13 +54,8 @@ export default function Warehouse() {
   }
 
   function printLabel(product: LocationResult) {
-    const printWindow = window.open('', '_blank', 'width=480,height=360')
-    if (!printWindow) {
-      setError('Jendela cetak diblokir browser. Izinkan pop-up lalu coba lagi.')
-      return
-    }
-    printWindow.document.write(`<!doctype html><html><head><title>Label ${escapeHtml(product.sku)}</title><style>body{font-family:Arial,sans-serif;padding:24px}.label{border:1px dashed #555;padding:20px;max-width:320px}h1{font-size:20px;margin:0 0 12px}p{margin:6px 0}.sku{font-size:18px;font-weight:bold}</style></head><body><div class="label"><h1>${escapeHtml(product.name)}</h1><p class="sku">${escapeHtml(product.sku)}</p><p>Lokasi: ${escapeHtml(product.rackCode ?? 'Belum ditempatkan')}</p></div><script>window.onload=()=>window.print()</script></body></html>`)
-    printWindow.document.close()
+    const opened = printHtml(`<!doctype html><html><head><title>Label ${escapeHtml(product.sku)}</title><style>body{font-family:Arial,sans-serif;padding:24px}.label{border:1px dashed #555;padding:20px;max-width:320px}h1{font-size:20px;margin:0 0 12px}p{margin:6px 0}.sku{font-size:18px;font-weight:bold}</style></head><body><div class="label"><h1>${escapeHtml(product.name)}</h1><p class="sku">${escapeHtml(product.sku)}</p><p>Lokasi: ${escapeHtml(product.rackCode ?? 'Belum ditempatkan')}</p></div></body></html>`, 'width=480,height=360')
+    if (!opened) setError('Jendela cetak diblokir browser. Izinkan pop-up lalu coba lagi.')
   }
 
   async function addRack(e: FormEvent) {
