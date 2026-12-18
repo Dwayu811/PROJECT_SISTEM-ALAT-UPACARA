@@ -59,6 +59,7 @@ Browser ──► nginx (container web, port 8080)
 │   ├── src/checkout.ts     Rumus total, kembalian, cek stok kasir
 │   ├── src/low-stock.ts    Daftar belanja dan saran jumlah beli
 │   ├── src/seed.ts         Membuat akun awal pemilik dan petugas
+│   ├── src/seed-demo.ts    Data contoh: kategori, rak, barang, stok awal
 │   ├── src/*.test.ts       Uji unit dan uji integrasi
 │   └── src/prisma/         Skema database (contract.prisma) dan hasil generate
 ├── scripts/                backup-db.sh, restore-db.sh
@@ -141,6 +142,14 @@ Buka <http://localhost:8080>. Untuk berhenti: `docker compose down`. **Jangan pa
 
 Saat container API start, ia otomatis membuat tabel yang belum ada (`npm run db:init`), membuat akun awal bila belum ada (`npm run seed`), lalu menjalankan server.
 
+Mengisi data contoh (5 kategori, 7 rak, 18 barang alat upacara beserta stok awal, sebagian di bawah stok minimum supaya daftar belanja terisi):
+
+```sh
+docker compose exec api npm run seed:demo
+```
+
+Aman dijalankan berulang: barang dengan SKU yang sudah ada dilewati. Data ini hanya contoh. Untuk dipakai di toko, ganti dengan data asli dari pemilik.
+
 Mode pengembangan tanpa Docker untuk API dan frontend (database tetap dari Docker):
 
 ```sh
@@ -199,6 +208,6 @@ Skrip meminta konfirmasi, membuat backup keadaan sekarang dulu, lalu mengganti i
 ## 12. Hal yang belum dikerjakan
 
 - Hosting produksi, domain, dan HTTPS (#39). Aplikasi sengaja masih di localhost.
-- Data awal barang dan stok dari pemilik (#20).
+- Data barang dan stok asli dari pemilik. Saat ini baru tersedia data contoh (`npm run seed:demo`).
 - Fitur ubah dan hapus barang, kategori, dan rak belum ada di antarmuka.
 - Ganti password dan manajemen akun lewat aplikasi belum ada.
