@@ -7,3 +7,13 @@ function getJwtSecret(): string {
 }
 
 export const jwtSecret = getJwtSecret();
+
+// Daftar origin yang boleh memanggil API dari domain lain, dipisah koma.
+// Kosongkan jika frontend dan API berada di domain yang sama (default Docker).
+export const corsOrigins = (process.env['CORS_ORIGINS'] ?? '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+// Jumlah proxy tepercaya di depan API (nginx = 1).
+export const trustProxy = Number(process.env['TRUST_PROXY'] ?? 1);
