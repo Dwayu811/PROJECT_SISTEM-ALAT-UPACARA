@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import {
   ArrowLeftRight,
@@ -9,7 +9,7 @@ import {
   Warehouse,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { getUser, setToken, setUser } from '@/lib/api'
+import { api, getUser, setToken, setUser } from '@/lib/api'
 
 const links = [
   { to: '/', label: 'Ringkasan', icon: LayoutDashboard },
@@ -22,6 +22,16 @@ const links = [
 export default function AppLayout({ title, children }: { title: string; children: ReactNode }) {
   const navigate = useNavigate()
   const user = getUser()
+  const [lowStockCount, setLowStockCount] = useState(0)
+
+  // Notifikasi stok minimum: jumlah barang yang perlu direstok tampil di menu Stok.
+  useEffect(() => {
+    let active = true
+    api<unknown[]>('/low-stock')
+      .then((items) => { if (active) setLowStockCount(items.length) })
+      .catch(() => {})
+    return () => { active = false }
+  }, [])
 
   function logout() {
     setToken(null)
@@ -68,8 +78,8 @@ export default function AppLayout({ title, children }: { title: string; children
           </div>
         </div>
       </header>
-      <div className="mx-auto grid max-w-[1600px] md:grid-cols-[230px_minmax(0,1fr)]">
-        <aside className="border-b border-border/80 bg-card/60 px-3 py-3 md:sticky md:top-[68px] md:h-[calc(100vh-68px)] md:border-r md:border-b-0 md:px-4 md:py-7">
+      <div className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)] md:grid-cols-[230px_minmax(0,1fr)]">
+        <aside className="min-w-0 border-b border-border/80 bg-card/60 px-3 py-3 md:sticky md:top-[68px] md:h-[calc(100vh-68px)] md:border-r md:border-b-0 md:px-4 md:py-7">
           <p className="mb-3 hidden px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground md:block">
             Menu utama
           </p>
@@ -89,6 +99,11 @@ export default function AppLayout({ title, children }: { title: string; children
               >
                 <Icon className="size-[18px]" aria-hidden="true" />
                 {label}
+                {to === '/stock' && lowStockCount > 0 && (
+                  <span className="ml-auto rounded-full bg-amber-500 px-2 py-0.5 text-[11px] font-semibold text-white" title={`${lowStockCount} barang perlu direstok`}>
+                    {lowStockCount}<span className="sr-only"> barang perlu direstok</span>
+                  </span>
+                )}
               </NavLink>
             ))}
           </nav>
