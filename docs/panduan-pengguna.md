@@ -30,6 +30,7 @@ Kalau salah password 10 kali, login dikunci 15 menit. Tunggu, lalu coba lagi.
 | **Stok** | Restok dari pemasok, barang keluar, koreksi, daftar belanja. Angka oranye di menu ini = jumlah barang yang perlu direstok |
 | **Gudang** | Daftar rak, penempatan barang, cari lokasi barang, cetak label |
 | **Kasir** | Melayani pembeli dan mencetak nota |
+| **Laporan** | Laporan penjualan: omzet, transaksi, barang terjual. Hanya terlihat oleh pemilik |
 
 ## 3. Pekerjaan pemilik
 
@@ -102,6 +103,15 @@ Stok barang langsung berkurang setelah **Ya, proses** diklik. Transaksi yang sud
 2. Kolom **Saran beli** menunjukkan jumlah yang disarankan untuk dibeli, yaitu sampai stok menjadi dua kali stok minimum.
 3. Klik **Cetak** untuk mencetak daftar dengan kotak centang, atau **Unduh CSV** untuk dibuka di Excel.
 
+### Laporan penjualan (pemilik)
+1. Buka **Laporan**.
+2. Pilih periode: **Hari ini**, **Kemarin**, **7 hari terakhir**, **Bulan ini**, **Bulan lalu**, atau **Pilih tanggal** untuk rentang sendiri.
+3. Bagian atas menampilkan **Omzet**, jumlah **Transaksi**, **Barang terjual**, dan **Rata-rata per transaksi**. Untuk periode lebih dari satu hari ada grafik dan tabel omzet per hari.
+4. Di bawahnya ada **Barang terjual** (urut dari omzet terbesar), **Per kategori**, dan daftar **Transaksi**.
+5. Klik **Unduh CSV** untuk dibuka di Excel, atau **Cetak** untuk mencetak ringkasan.
+
+Tanggal mengikuti jam toko (WITA). Menjelang hari raya, bandingkan laporan **Bulan ini** dengan **Bulan lalu**, atau pilih tanggal hari raya tahun lalu, untuk memperkirakan stok yang perlu disiapkan.
+
 ## 7. SOP
 
 ### SOP harian
@@ -120,6 +130,7 @@ Stok barang langsung berkurang setelah **Ya, proses** diklik. Transaksi yang sud
 | Kegiatan | Petugas |
 |---|---|
 | Cetak daftar belanja dan putuskan barang yang dibeli | Pemilik |
+| Lihat **Laporan** 7 hari terakhir: barang terlaris dan omzet | Pemilik |
 | Jalankan checklist verifikasi lokasi barang (di bawah) untuk satu atau dua rak | Petugas |
 | Salin folder `backups/` ke flashdisk atau penyimpanan cloud | Pemilik |
 

@@ -8,6 +8,7 @@ import { catalogRouter } from './catalog.js';
 import { warehouseRouter } from './warehouse.js';
 import { salesRouter } from './sales.js';
 import { purchasesRouter } from './purchases.js';
+import { reportsRouter } from './reports.js';
 import { corsOrigins, trustProxy } from './config.js';
 
 const app = express();
@@ -51,6 +52,7 @@ app.use('/api', catalogRouter);
 app.use('/api', warehouseRouter);
 app.use('/api', salesRouter);
 app.use('/api', purchasesRouter);
+app.use('/api', reportsRouter);
 
 const port = 3000;
 app.listen(port, () => {

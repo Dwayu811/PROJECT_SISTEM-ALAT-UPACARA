@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import {
   ArrowLeftRight,
+  ChartColumn,
   LayoutDashboard,
   LogOut,
   Package,
@@ -17,6 +18,7 @@ const links = [
   { to: '/stock', label: 'Stok', icon: ArrowLeftRight },
   { to: '/warehouse', label: 'Gudang', icon: Warehouse },
   { to: '/sales', label: 'Kasir', icon: ShoppingBasket },
+  { to: '/reports', label: 'Laporan', icon: ChartColumn, ownerOnly: true },
 ]
 
 export default function AppLayout({ title, children }: { title: string; children: ReactNode }) {
@@ -84,7 +86,7 @@ export default function AppLayout({ title, children }: { title: string; children
             Menu utama
           </p>
           <nav aria-label="Navigasi utama" className="flex gap-1 overflow-x-auto md:flex-col">
-            {links.map(({ to, label, icon: Icon }) => (
+            {links.filter((link) => !link.ownerOnly || user?.role === 'OWNER').map(({ to, label, icon: Icon }) => (
               <NavLink
                 key={to}
                 to={to}

@@ -115,6 +115,19 @@ Prioritas: T = tinggi, S = sedang, R = rendah. Hasil diisi: Lulus / Gagal / Tida
 | RG-01 | S | Buka Ringkasan setelah ada beberapa kategori dan transaksi | Jumlah jenis barang, total unit, dan barang perlu diperhatikan sesuai data | | |
 | RG-02 | S | Lihat "Persediaan per kategori" | Tiap kategori tampil dengan bar stok aman | | |
 
+### 5.7 Laporan penjualan
+
+| ID | Prioritas | Langkah | Hasil yang diharapkan | Hasil | Catatan |
+|---|---|---|---|---|---|
+| LP-01 | T | Pemilik membuka Laporan, periode Hari ini, setelah 3 transaksi kasir | Omzet = jumlah total ketiga nota, Transaksi = 3, Barang terjual sesuai | | |
+| LP-02 | T | Login sebagai petugas | Menu Laporan tidak muncul; membuka /reports menampilkan pesan khusus pemilik; API menjawab 403 | | |
+| LP-03 | T | Pilih 7 hari terakhir | Grafik dan tabel per hari tampil 7 baris, hari tanpa transaksi bernilai 0 | | |
+| LP-04 | S | Transaksi jam 06.00–08.00 pagi WITA | Masuk ke tanggal hari itu, bukan hari sebelumnya | | |
+| LP-05 | S | Ubah harga barang lalu buka laporan kemarin | Omzet kemarin tidak berubah | | |
+| LP-06 | S | Pilih tanggal: akhir sebelum awal | Muncul pesan tanggal tidak valid, tidak ada data yang dimuat | | |
+| LP-07 | S | Unduh CSV dan Cetak | CSV terbuka di Excel dengan angka yang sama; dialog cetak muncul | | |
+| LP-08 | R | Buka Laporan di HP | Tidak perlu geser ke samping | | |
+
 ## 6. Skenario UAT (#35)
 
 Dijalankan bersama pemilik dan petugas, memakai contoh barang asli toko.
@@ -125,6 +138,7 @@ Dijalankan bersama pemilik dan petugas, memakai contoh barang asli toko.
 4. Petugas melayani 3 pembeli di kasir, termasuk satu dengan uang pas dan satu dengan kembalian, lalu mencetak nota.
 5. Pemilik membandingkan stok di aplikasi dengan hitungan fisik.
 6. Pemilik mencetak daftar belanja.
+7. Pemilik membuka Laporan hari ini dan mencocokkan omzet dengan nota-nota dari langkah 4.
 
 Catat setiap kebingungan atau permintaan perubahan dari pengguna, meskipun bukan bug.
 

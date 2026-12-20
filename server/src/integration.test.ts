@@ -1,4 +1,4 @@
-// Uji integrasi antar-modul (stok, gudang, kasir) lewat HTTP ke API yang sedang jalan.
+// Uji integrasi antar-modul (stok, gudang, kasir, laporan) lewat HTTP ke API yang sedang jalan.
 // Dilewati kecuali API_URL diisi. Contoh:
 //   API_URL=http://localhost:8080/api OWNER_EMAIL=... OWNER_PASSWORD=... \
 //   STAFF_EMAIL=... STAFF_PASSWORD=... npm run test:integration
@@ -135,5 +135,19 @@ describe('integrasi stok, gudang, dan kasir', { skip }, () => {
       .find((p) => p.id === productId);
     assert.equal(found?.rackCode, tag);
     assert.equal(found?.stock, 3);
+  });
+
+  test('laporan penjualan: khusus pemilik dan memuat transaksi hari ini', async () => {
+    const today = new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10); // tanggal WITA
+    const path = `/reports/sales?from=${today}&to=${today}`;
+    assert.equal((await call(path, { token: staff })).status, 403);
+    assert.equal((await call(`/reports/sales?from=${today}&to=2000-01-01`, { token: owner })).status, 400);
+    const report = await call(path, { token: owner });
+    assert.equal(report.status, 200);
+    const row = (report.body['products'] as unknown as { productId: number; quantity: number; revenue: number }[])
+      .find((p) => p.productId === productId);
+    assert.deepEqual([row?.quantity, row?.revenue], [3, 45_000]);
+    const summary = report.body['summary'] as unknown as { revenue: number; transactions: number };
+    assert.ok(summary.revenue >= 45_000 && summary.transactions >= 1);
   });
 });

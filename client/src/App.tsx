@@ -6,6 +6,7 @@ import Dashboard from '@/pages/Dashboard'
 import Stock from '@/pages/Stock'
 import Sales from '@/pages/Sales'
 import Warehouse from '@/pages/Warehouse'
+import Reports from '@/pages/Reports'
 import { getToken } from '@/lib/api'
 
 function RequireLogin({ children }: { children: ReactNode }) {
@@ -54,6 +55,14 @@ export default function App() {
           element={
             <RequireLogin>
               <Warehouse />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/reports"
+          element={
+            <RequireLogin>
+              <Reports />
             </RequireLogin>
           }
         />

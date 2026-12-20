@@ -10,7 +10,7 @@ export type ShoppingItem = {
 }
 
 
-function csvCell(value: string | number) {
+export function csvCell(value: string | number) {
   const text = String(value)
   // Cegah formula spreadsheet dan tangani tanda kutip/koma.
   const safe = /^[=+\-@]/.test(text) ? `'${text}` : text

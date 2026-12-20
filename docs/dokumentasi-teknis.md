@@ -43,11 +43,12 @@ Browser ──► nginx (container web, port 8080)
 ```
 .
 ├── client/                 Frontend React
-│   ├── src/pages/          Halaman: Login, Dashboard, Products, Stock, Warehouse, Sales
+│   ├── src/pages/          Halaman: Login, Dashboard, Products, Stock, Warehouse, Sales, Reports
 │   ├── src/components/     AppLayout (navigasi) dan komponen UI
 │   ├── src/components/QrScanner.tsx  Scan QR lewat kamera (BarcodeDetector, cadangan jsQR)
 │   ├── src/lib/            api.ts (pemanggil API + token), print.ts (jendela cetak),
-│   │                       shopping-list.ts (daftar belanja), qr-labels.ts (label QR barang)
+│   │                       shopping-list.ts (daftar belanja), qr-labels.ts (label QR barang),
+│   │                       sales-report.ts (periode, CSV, dan cetak laporan penjualan)
 │   └── nginx.conf          Konfigurasi nginx + header keamanan
 ├── server/                 Backend Express
 │   ├── src/index.ts        Titik masuk: middleware keamanan, rate limit, router
@@ -57,6 +58,8 @@ Browser ──► nginx (container web, port 8080)
 │   ├── src/purchases.ts    Restok / pembelian
 │   ├── src/warehouse.ts    Rak, penempatan, pencarian lokasi, stok menipis
 │   ├── src/sales.ts        Transaksi kasir dan nota
+│   ├── src/reports.ts      Laporan penjualan (khusus pemilik)
+│   ├── src/sales-report.ts Rumus laporan: omzet per hari, per barang, per kategori (WITA)
 │   ├── src/stock.ts        Rumus saldo stok
 │   ├── src/checkout.ts     Rumus total, kembalian, cek stok kasir
 │   ├── src/low-stock.ts    Daftar belanja dan saran jumlah beli
@@ -115,8 +118,11 @@ Semua endpoint diawali `/api`. Selain `/health` dan `/auth/login`, semua butuh h
 | GET | `/low-stock` | semua | Daftar belanja: barang dengan stok ≤ minimum, beserta saran jumlah beli |
 | POST | `/sales` | semua | Transaksi kasir |
 | GET | `/sales/:id` | semua | Data nota transaksi |
+| GET | `/reports/sales?from=YYYY-MM-DD&to=YYYY-MM-DD` | pemilik | Laporan penjualan: ringkasan, per hari, per barang, per kategori, daftar transaksi |
 
 Saran jumlah beli di daftar belanja = `2 × stok minimum − stok sekarang`, minimal 1.
+
+Laporan penjualan memakai tanggal toko (WITA, UTC+8), bukan zona waktu server, dan periodenya maksimal 366 hari. Omzet per barang dihitung dari harga yang tersimpan di transaksi, jadi perubahan harga barang tidak mengubah laporan lama.
 
 ## 7. Konfigurasi (`.env`)
 
@@ -176,7 +182,7 @@ cd client && npm install && npm run dev     # frontend di http://localhost:5173
 
 ```sh
 cd server
-npm test                 # uji unit: rumus stok, kasir, daftar belanja
+npm test                 # uji unit: rumus stok, kasir, daftar belanja, kode QR, laporan
 npm run test:integration # uji integrasi lewat API, butuh API_URL dan akun uji
 npm exec tsc -- --noEmit # cek tipe
 ```
