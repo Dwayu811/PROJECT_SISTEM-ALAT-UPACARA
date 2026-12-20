@@ -56,6 +56,7 @@ catalogRouter.get('/products', async (_req, res) => {
 const productSchema = z.object({
   name: z.string().trim().min(1),
   sku: z.string().trim().min(1),
+  unit: z.string().trim().min(1).max(20).optional(),
   price: z.number().int().min(0),
   minStock: z.number().int().min(0).default(0),
   categoryId: z.number().int(),
@@ -65,7 +66,8 @@ const productSchema = z.object({
 catalogRouter.post('/products', requireRole('OWNER'), async (req, res) => {
   const parsed = productSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ message: 'Data barang tidak valid' });
-  const { rackId, ...rest } = parsed.data;
+  const { rackId, unit, ...fields } = parsed.data;
+  const rest = { ...fields, unit: unit ?? null };
   if (await db.orm.public.Product.where({ sku: rest.sku }).first()) {
     return res.status(409).json({ message: 'SKU sudah dipakai' });
   }

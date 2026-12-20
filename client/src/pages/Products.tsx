@@ -20,6 +20,7 @@ type Product = {
   name: string
   sku: string
   qrCode: string | null
+  unit: string | null
   price: number
   minStock: number
   stock: number
@@ -57,6 +58,7 @@ export default function Products() {
   const [form, setForm] = useState({
     name: '',
     sku: '',
+    unit: '',
     price: '',
     minStock: '0',
     categoryId: '',
@@ -122,13 +124,14 @@ export default function Products() {
         body: JSON.stringify({
           name: form.name,
           sku: form.sku,
+          unit: form.unit.trim() || undefined,
           price: Number(form.price),
           minStock: Number(form.minStock),
           categoryId: Number(form.categoryId),
           rackId: form.rackId ? Number(form.rackId) : undefined,
         }),
       })
-      setForm({ name: '', sku: '', price: '', minStock: '0', categoryId: '', rackId: '' })
+      setForm({ name: '', sku: '', unit: '', price: '', minStock: '0', categoryId: '', rackId: '' })
       await load()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal menyimpan barang')
@@ -147,6 +150,7 @@ export default function Products() {
               <form onSubmit={createProduct} className="space-y-3">
                 <div className="space-y-1"><Label>Nama</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></div>
                 <div className="space-y-1"><Label>SKU</Label><Input value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} required /></div>
+                <div className="space-y-1"><Label>Satuan</Label><Input value={form.unit} placeholder="pak, pcs, botol, meter, ..." list="unit-options" maxLength={20} onChange={(e) => setForm({ ...form, unit: e.target.value })} /><datalist id="unit-options">{['pak', 'pcs', 'botol', 'bks', 'bungkus', 'ikat', 'gulung', 'lembar', 'meter'].map((u) => <option key={u} value={u} />)}</datalist></div>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="space-y-1"><Label>Harga</Label><Input type="number" min="0" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required /></div>
                   <div className="space-y-1"><Label>Stok min.</Label><Input type="number" min="0" value={form.minStock} onChange={(e) => setForm({ ...form, minStock: e.target.value })} /></div>
@@ -179,7 +183,7 @@ export default function Products() {
               <Table>
                 <TableHeader><TableRow><TableHead>Nama</TableHead><TableHead>SKU</TableHead><TableHead className="text-right">Harga</TableHead><TableHead className="text-right">Stok</TableHead><TableHead>Status</TableHead><TableHead className="text-right">QR</TableHead></TableRow></TableHeader>
                 <TableBody>{products.map((p) => (
-                  <TableRow key={p.id}><TableCell>{p.name}</TableCell><TableCell><p>{p.sku}</p>{p.qrCode && <p className="font-mono text-xs text-muted-foreground" title="Kode QR permanen">{p.qrCode}</p>}</TableCell><TableCell className="text-right">{rupiah(p.price)}</TableCell><TableCell className="text-right">{p.stock}</TableCell><TableCell>{p.lowStock ? <span className="rounded bg-red-100 px-2 py-1 text-xs text-red-700">Stok menipis</span> : <span className="rounded bg-green-100 px-2 py-1 text-xs text-green-700">Aman</span>}</TableCell><TableCell className="text-right"><Button type="button" size="sm" variant="ghost" aria-label={`Cetak QR ${p.name}`} onClick={() => printQr([p])}>QR</Button></TableCell></TableRow>
+                  <TableRow key={p.id}><TableCell>{p.name}</TableCell><TableCell><p>{p.sku}</p>{p.qrCode && <p className="font-mono text-xs text-muted-foreground" title="Kode QR permanen">{p.qrCode}</p>}</TableCell><TableCell className="text-right">{rupiah(p.price)}{p.unit && <span className="text-xs text-muted-foreground">/{p.unit}</span>}</TableCell><TableCell className="text-right">{p.stock}{p.unit && <span className="text-xs text-muted-foreground"> {p.unit}</span>}</TableCell><TableCell>{p.lowStock ? <span className="rounded bg-red-100 px-2 py-1 text-xs text-red-700">Stok menipis</span> : <span className="rounded bg-green-100 px-2 py-1 text-xs text-green-700">Aman</span>}</TableCell><TableCell className="text-right"><Button type="button" size="sm" variant="ghost" aria-label={`Cetak QR ${p.name}`} onClick={() => printQr([p])}>QR</Button></TableCell></TableRow>
                 ))}</TableBody>
               </Table>
             )}

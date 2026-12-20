@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'9ed5168a70ba1a9f4690143900d3e90c5511aa8e12308817502214347251917d'>;
+  StorageHashBase<'3484e6e8aa4e24dee74edf176acacc91c326179ffa5aa3e461dc992e67d0643e'>;
 export type ExecutionHash =
   ExecutionHashBase<'8e200f4cc8c68a80dafe6ee9eac0be3aa453f40ef5d8b93f4796d0338bf74db3'>;
 export type ProfileHash =
@@ -322,6 +322,7 @@ export namespace Models {
     qrCode: FieldOutputTypes['public']['Product']['qrCode'];
     rackId: FieldOutputTypes['public']['Product']['rackId'];
     sku: FieldOutputTypes['public']['Product']['sku'];
+    unit: FieldOutputTypes['public']['Product']['unit'];
     updatedAt: FieldOutputTypes['public']['Product']['updatedAt'];
     category: public_Category;
     movements: public_StockMovement[];
@@ -547,6 +548,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly unit: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly updatedAt: {
@@ -1263,6 +1270,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly unit: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly updatedAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -1341,6 +1352,7 @@ type ContractBase = Omit<
                 readonly qrCode: { readonly column: 'qrCode' };
                 readonly rackId: { readonly column: 'rackId' };
                 readonly sku: { readonly column: 'sku' };
+                readonly unit: { readonly column: 'unit' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };

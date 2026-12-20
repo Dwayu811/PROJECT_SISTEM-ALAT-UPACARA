@@ -61,7 +61,8 @@ Browser ──► nginx (container web, port 8080)
 │   ├── src/checkout.ts     Rumus total, kembalian, cek stok kasir
 │   ├── src/low-stock.ts    Daftar belanja dan saran jumlah beli
 │   ├── src/seed.ts         Membuat akun awal pemilik dan petugas
-│   ├── src/seed-demo.ts    Data contoh: kategori, rak, barang, stok awal
+│   ├── src/seed-owner.ts   Isi data barang owner (kategori, barang, stok awal)
+│   ├── src/data/barang-owner.ts  63 barang dari Dokumen Analisis Kebutuhan owner
 │   ├── src/*.test.ts       Uji unit dan uji integrasi
 │   └── src/prisma/         Skema database (contract.prisma) dan hasil generate
 ├── scripts/                backup-db.sh, restore-db.sh
@@ -144,13 +145,22 @@ Buka <http://localhost:8080>. Untuk berhenti: `docker compose down`. **Jangan pa
 
 Saat container API start, ia otomatis membuat tabel yang belum ada (`npm run db:init`), membuat akun awal bila belum ada (`npm run seed`), lalu menjalankan server.
 
-Mengisi data contoh (5 kategori, 7 rak, 18 barang alat upacara beserta stok awal, sebagian di bawah stok minimum supaya daftar belanja terisi):
+Mengisi data barang dari owner (tabel 2.3 Dokumen Analisis Kebutuhan dan Persetujuan Owner: 5 kategori, 63 barang dengan satuan, harga, stok awal, dan stok minimum). Datanya ada di `server/src/data/barang-owner.ts`.
 
 ```sh
-docker compose exec api npm run seed:demo
+docker compose exec api npm run seed:owner
 ```
 
-Aman dijalankan berulang: barang dengan SKU yang sudah ada dilewati. Data ini hanya contoh. Untuk dipakai di toko, ganti dengan data asli dari pemilik.
+Aman dijalankan berulang: barang dengan SKU yang sudah ada dilewati. Stok awal dicatat sebagai barang masuk dengan catatan "Stok awal dari data owner". Rak belum diisi karena belum ada di data owner; atur lewat halaman Gudang.
+
+Untuk mengganti total (menghapus semua barang, kategori, rak, riwayat stok, restok, dan transaksi kasir, lalu mengisi ulang; akun login tetap), backup dulu lalu jalankan:
+
+```sh
+./scripts/backup-db.sh
+docker compose exec api npm run seed:owner -- --ganti
+```
+
+Catatan data: KW-002 s.d. KW-009 (kain dan ider-ider) dijual per meter/lembar, tetapi stoknya di dokumen ditulis dalam gulung. Angkanya dimasukkan apa adanya dan perlu dikoreksi lewat Penyesuaian stok setelah isi per gulung diketahui.
 
 Mode pengembangan tanpa Docker untuk API dan frontend (database tetap dari Docker):
 
@@ -176,7 +186,7 @@ Detail kasus uji dan cara menjalankan uji integrasi ada di [rencana-uji.md](renc
 ## 10. QR barang dan scan di kasir
 
 - Setiap barang punya **kode QR permanen** di kolom `Product.qrCode`, format `TAU-` + 8 karakter acak (tanpa 0, O, 1, I, L, U supaya mudah dibaca), misalnya `TAU-5TP3BHY4`. Kode unik di database.
-- Kode dibuat sekali saat barang dibuat (`POST /products`, `seed:demo`) dan **tidak pernah diubah**. Barang yang dibuat sebelum fitur ini diberi kode otomatis oleh `npm run seed` saat container API start; barang yang sudah punya kode dilewati. Kode lepas dari SKU, nama, dan harga, jadi label yang sudah dicetak tetap berlaku walaupun data barang berubah.
+- Kode dibuat sekali saat barang dibuat (`POST /products`, `seed:owner`) dan **tidak pernah diubah**. Barang yang dibuat sebelum fitur ini diberi kode otomatis oleh `npm run seed` saat container API start; barang yang sudah punya kode dilewati. Kode lepas dari SKU, nama, dan harga, jadi label yang sudah dicetak tetap berlaku walaupun data barang berubah.
 - Kolom `qrCode` sengaja nullable supaya `prisma db init` bisa menambahkannya ke database yang sudah berisi data (hanya operasi tambah). Isinya selalu diisi oleh aplikasi.
 - Isi QR = kode permanen tersebut. Kasir mencocokkan hasil scan dengan kode QR dulu, lalu SKU, tanpa membedakan huruf besar dan kecil. Jadi kolom **Kode QR / SKU** di kasir juga menerima SKU dari scanner barcode USB atau label lama.
 - Label QR dibuat di browser dengan library `qrcode` sebagai SVG. Pembuatannya sinkron supaya jendela cetak terbuka langsung saat tombol diklik dan tidak diblokir sebagai pop-up.
@@ -222,6 +232,6 @@ Skrip meminta konfirmasi, membuat backup keadaan sekarang dulu, lalu mengganti i
 ## 13. Hal yang belum dikerjakan
 
 - Hosting produksi, domain, dan HTTPS (#39). Aplikasi sengaja masih di localhost.
-- Data barang dan stok asli dari pemilik. Saat ini baru tersedia data contoh (`npm run seed:demo`).
+- Stok kain KW-002 s.d. KW-009 masih dalam hitungan gulung (lihat catatan data di atas), dan penempatan rak untuk 63 barang owner belum diisi.
 - Fitur ubah dan hapus barang, kategori, dan rak belum ada di antarmuka.
 - Ganti password dan manajemen akun lewat aplikasi belum ada.

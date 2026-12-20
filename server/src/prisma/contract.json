@@ -186,6 +186,13 @@
                   "kind": "scalar"
                 }
               },
+              "unit": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -304,6 +311,9 @@
                 },
                 "sku": {
                   "column": "sku"
+                },
+                "unit": {
+                  "column": "unit"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -1220,6 +1230,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "unit": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -1956,7 +1971,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "9ed5168a70ba1a9f4690143900d3e90c5511aa8e12308817502214347251917d"
+    "storageHash": "3484e6e8aa4e24dee74edf176acacc91c326179ffa5aa3e461dc992e67d0643e"
   },
   "execution": {
     "executionHash": "8e200f4cc8c68a80dafe6ee9eac0be3aa453f40ef5d8b93f4796d0338bf74db3",

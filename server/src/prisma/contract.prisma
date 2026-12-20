@@ -36,6 +36,8 @@ model Product {
   sku        String             @unique
   // Kode permanen yang dicetak di label QR. Diisi otomatis, tidak pernah diubah.
   qrCode     String?            @unique
+  // Satuan jual dan stok, mis. pak, pcs, botol, meter.
+  unit       String?
   price      Int
   minStock   Int                @default(0)
   category   Category           @relation(fields: [categoryId], references: [id])

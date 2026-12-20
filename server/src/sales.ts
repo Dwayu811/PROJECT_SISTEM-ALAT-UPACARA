@@ -90,12 +90,14 @@ salesRouter.get('/sales/:id', async (req, res) => {
     db.orm.public.Product.all(),
   ]);
   const nameById = new Map(products.map((p) => [p.id, p.name]));
+  const unitById = new Map(products.map((p) => [p.id, p.unit]));
 
   res.json({
     id: sale.id,
     createdAt: sale.createdAt,
     items: items.map((i) => ({
       name: nameById.get(i.productId) ?? `Barang #${i.productId}`,
+      unit: unitById.get(i.productId) ?? null,
       quantity: i.quantity,
       price: i.price,
       subtotal: i.price * i.quantity,

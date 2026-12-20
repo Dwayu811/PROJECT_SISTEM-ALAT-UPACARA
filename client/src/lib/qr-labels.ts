@@ -4,7 +4,7 @@
 import QRCode from 'qrcode'
 import { escapeHtml, printHtml } from '@/lib/print'
 
-export type QrLabelProduct = { name: string; sku: string; price: number; qrCode: string | null }
+export type QrLabelProduct = { name: string; sku: string; price: number; qrCode: string | null; unit?: string | null }
 
 const rupiah = (n: number) =>
   new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n)
@@ -33,7 +33,7 @@ export function printQrLabels(products: readonly QrLabelProduct[]) {
       <p class="name">${escapeHtml(p.name)}</p>
       <p class="code">${escapeHtml(p.qrCode ?? p.sku)}</p>
       <p class="sku">SKU ${escapeHtml(p.sku)}</p>
-      <p class="price">${rupiah(p.price)}</p>
+      <p class="price">${rupiah(p.price)}${p.unit ? ` / ${escapeHtml(p.unit)}` : ''}</p>
     </div>`).join('')
   const title = products.length === 1 ? `QR ${escapeHtml(products[0]!.sku)}` : `Label QR (${products.length} barang)`
   return printHtml(`<!doctype html><html lang="id"><meta charset="utf-8"><title>${title}</title><style>
