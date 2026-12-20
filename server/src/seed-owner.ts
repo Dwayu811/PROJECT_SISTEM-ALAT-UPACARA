@@ -8,7 +8,7 @@
 // Backup dulu sebelum --ganti: ./scripts/backup-db.sh
 import 'dotenv/config';
 import { db } from './prisma/db.js';
-import { ownerCategories, ownerProducts } from './data/barang-owner.js';
+import { ownerCategories, ownerProducts, ownerRacks } from './data/barang-owner.js';
 import { withUniqueQrCode } from './qr-code.js';
 
 const replaceAll = process.argv.includes('--ganti');
@@ -50,11 +50,26 @@ async function seedOwner() {
     categoryId.set(name, (existing ?? (await db.orm.public.Category.create({ name }))).id);
   }
 
+  const rackIdByCategory = new Map<string, number>();
+  for (const { code, category } of ownerRacks) {
+    const existing = await db.orm.public.Rack.where({ code }).first();
+    const rack = existing ?? (await db.orm.public.Rack.create({ code, description: category }));
+    rackIdByCategory.set(category, rack.id);
+  }
+
   let created = 0;
   let skipped = 0;
+  let placed = 0;
   for (const item of ownerProducts) {
-    if (await db.orm.public.Product.where({ sku: item.sku }).first()) {
+    const rackId = rackIdByCategory.get(item.category);
+    const existing = await db.orm.public.Product.where({ sku: item.sku }).first();
+    if (existing) {
       skipped++;
+      // Barang lama yang belum punya rak ditempatkan; penempatan yang sudah diatur tidak diubah.
+      if (existing.rackId == null && rackId != null) {
+        await db.orm.public.Product.where({ id: existing.id }).update({ rackId });
+        placed++;
+      }
       continue;
     }
     await db.transaction(async (tx) => {
@@ -66,6 +81,7 @@ async function seedOwner() {
           price: item.price,
           minStock: item.minStock,
           categoryId: categoryId.get(item.category)!,
+          rackId: rackId ?? null,
           qrCode,
         }),
       );
@@ -85,7 +101,8 @@ async function seedOwner() {
   }
 
   console.log(
-    `Data owner: ${ownerCategories.length} kategori, ${created} barang dibuat, ${skipped} sudah ada dan dilewati.`,
+    `Data owner: ${ownerCategories.length} kategori, ${ownerRacks.length} rak, ${created} barang dibuat, ` +
+      `${skipped} sudah ada dan dilewati, ${placed} barang lama ditempatkan ke rak.`,
   );
 }
 

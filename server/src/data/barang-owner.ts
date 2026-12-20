@@ -22,6 +22,17 @@ export const ownerCategories = [
   "Bahan persembahan",
 ];
 
+// Usulan penataan gudang (dokumen bagian 3.3): satu rak untuk satu kategori.
+// Gudang fisik punya 4 rak sedangkan kategorinya 5, jadi kode rak ini perlu
+// dicocokkan dengan rak sebenarnya oleh owner.
+export const ownerRacks: { code: string; category: string }[] = [
+  { code: "R1", category: "Dupa dan wangi-wangian" },
+  { code: "R2", category: "Wadah dan perlengkapan sembahyang" },
+  { code: "R3", category: "Sarana banten dan hiasan" },
+  { code: "R4", category: "Kain dan wastra" },
+  { code: "R5", category: "Bahan persembahan" },
+];
+
 export const ownerProducts: OwnerProduct[] = [
   { sku: "DP-001", name: "Dupa biasa", category: "Dupa dan wangi-wangian", unit: "pak", price: 10000, stock: 30, minStock: 25 },
   { sku: "DP-002", name: "Dupa 2 jam", category: "Dupa dan wangi-wangian", unit: "pak", price: 5000, stock: 5, minStock: 3 },

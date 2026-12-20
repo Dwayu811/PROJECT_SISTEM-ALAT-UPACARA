@@ -151,7 +151,7 @@ Mengisi data barang dari owner (tabel 2.3 Dokumen Analisis Kebutuhan dan Persetu
 docker compose exec api npm run seed:owner
 ```
 
-Aman dijalankan berulang: barang dengan SKU yang sudah ada dilewati. Stok awal dicatat sebagai barang masuk dengan catatan "Stok awal dari data owner". Rak belum diisi karena belum ada di data owner; atur lewat halaman Gudang.
+Aman dijalankan berulang: barang dengan SKU yang sudah ada dilewati. Stok awal dicatat sebagai barang masuk dengan catatan "Stok awal dari data owner". Rak dibuat satu per kategori (R1 Dupa dan wangi-wangian, R2 Wadah dan perlengkapan sembahyang, R3 Sarana banten dan hiasan, R4 Kain dan wastra, R5 Bahan persembahan) sesuai usulan penataan di dokumen bagian 3.3, dan setiap barang ditempatkan di rak kategorinya. Barang yang sudah ada tetapi belum punya rak ikut ditempatkan; penempatan yang sudah diatur tidak diubah.
 
 Untuk mengganti total (menghapus semua barang, kategori, rak, riwayat stok, restok, dan transaksi kasir, lalu mengisi ulang; akun login tetap), backup dulu lalu jalankan:
 
@@ -232,6 +232,6 @@ Skrip meminta konfirmasi, membuat backup keadaan sekarang dulu, lalu mengganti i
 ## 13. Hal yang belum dikerjakan
 
 - Hosting produksi, domain, dan HTTPS (#39). Aplikasi sengaja masih di localhost.
-- Stok kain KW-002 s.d. KW-009 masih dalam hitungan gulung (lihat catatan data di atas), dan penempatan rak untuk 63 barang owner belum diisi.
+- Stok kain KW-002 s.d. KW-009 masih dalam hitungan gulung (lihat catatan data di atas). Gudang fisik punya 4 rak sedangkan sistem memakai 5 (satu per kategori); kode rak perlu dicocokkan dengan rak sebenarnya.
 - Fitur ubah dan hapus barang, kategori, dan rak belum ada di antarmuka.
 - Ganti password dan manajemen akun lewat aplikasi belum ada.
