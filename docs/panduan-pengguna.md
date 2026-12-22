@@ -26,7 +26,7 @@ Kalau salah password 10 kali, login dikunci 15 menit. Tunggu, lalu coba lagi.
 | Menu | Isi |
 |---|---|
 | **Ringkasan** | Jumlah barang, total stok, barang yang perlu direstok, persediaan per kategori |
-| **Barang** | Daftar barang, tambah kategori dan barang (pemilik) |
+| **Barang** | Daftar barang, cari barang, tambah kategori dan barang, ubah dan hapus barang (pemilik) |
 | **Stok** | Restok dari pemasok, barang keluar, koreksi, daftar belanja. Angka oranye di menu ini = jumlah barang yang perlu direstok |
 | **Gudang** | Daftar rak, penempatan barang, cari lokasi barang, cetak label |
 | **Kasir** | Melayani pembeli dan mencetak nota |
@@ -42,6 +42,19 @@ Kalau salah password 10 kali, login dikunci 15 menit. Tunggu, lalu coba lagi.
 5. Pilih **Rak** bila sudah ada, lalu klik **Simpan Barang**.
 
 Barang baru stoknya 0. Masukkan stok awal lewat restok (bagian 4).
+
+### Mengubah barang
+1. Buka **Barang**. Cari barangnya lewat kolom **Cari nama atau kode barang** bila perlu.
+2. Klik **Ubah** di baris barang. Form di kiri (di HP: di atas) berubah menjadi **Ubah Barang**.
+3. Ubah nama, satuan, harga, stok minimum, kategori, atau rak, lalu klik **Simpan Perubahan**. Klik **Batal** untuk kembali tanpa menyimpan.
+
+Kode barang (SKU) dan kode QR tidak bisa diubah, supaya label yang sudah ditempel tetap berlaku. Mengubah harga tidak mengubah nota dan laporan yang sudah ada. Jumlah stok tidak diubah di sini, tetapi lewat menu **Stok**.
+
+### Menghapus barang
+1. Klik **Hapus** di baris barang, lalu **Ya, hapus**.
+2. Barang yang belum pernah punya stok, penjualan, atau restok (misalnya salah ketik) dihapus permanen.
+3. Barang yang sudah punya riwayat dipindahkan ke tab **Dihapus**. Barang itu tidak muncul lagi di kasir, stok, dan gudang, tetapi nota dan laporannya tetap tersimpan.
+4. Untuk menjual lagi, buka tab **Dihapus** lalu klik **Aktifkan lagi**. Stok dan kode QR-nya kembali seperti semula.
 
 ### Mencetak label QR barang
 1. Buka **Barang**.

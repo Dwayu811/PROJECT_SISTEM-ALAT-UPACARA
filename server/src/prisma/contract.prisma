@@ -47,6 +47,9 @@ model Product {
   movements  StockMovement[]
   saleItems  SaleItem[]
   purchaseItems PurchaseItem[]
+  // Diisi saat barang yang sudah punya riwayat dihapus. Barang arsip tidak tampil
+  // di kasir, stok, dan gudang, tetapi tetap ada di laporan dan riwayat.
+  archivedAt DateTime?
   createdAt  DateTime           @default(now()) @onCreate(now())
   updatedAt  temporal.UpdatedAt
 }

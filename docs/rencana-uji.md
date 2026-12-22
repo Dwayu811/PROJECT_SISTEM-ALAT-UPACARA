@@ -67,6 +67,12 @@ Prioritas: T = tinggi, S = sedang, R = rendah. Hasil diisi: Lulus / Gagal / Tida
 | BR-05 | S | Klik **QR** di satu barang, lalu **Cetak semua QR** | Jendela cetak berisi label dengan QR, kode QR, nama, SKU, dan harga | | |
 | BR-06 | T | Tambah barang baru, lalu lihat daftar barang | Barang punya kode QR `TAU-...` di bawah SKU | | |
 | BR-07 | T | Catat kode QR satu barang, restart aplikasi (`docker compose restart api`), lihat lagi | Kode QR tidak berubah | | |
+| BR-08 | T | Klik **Ubah**, ganti harga dan nama, simpan | Daftar barang dan kasir memakai data baru; SKU dan kode QR tetap | | |
+| BR-09 | S | Ubah harga barang yang pernah terjual, buka nota lama dan laporan | Nota dan laporan lama tetap memakai harga lama | | |
+| BR-10 | T | Hapus barang yang sudah pernah terjual | Pindah ke tab **Dihapus**, hilang dari kasir dan daftar belanja, tetap ada di laporan | | |
+| BR-11 | T | Di tab **Dihapus**, klik **Aktifkan lagi** | Barang kembali ke daftar dan kasir dengan stok yang sama | | |
+| BR-12 | S | Tambah barang baru lalu langsung hapus | Barang hilang permanen (tidak masuk tab **Dihapus**) | | |
+| BR-13 | T | Login sebagai petugas | Tombol **Ubah**, **Hapus**, dan tab **Dihapus** tidak ada | | |
 
 ### 5.3 Stok
 

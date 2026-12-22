@@ -44,6 +44,7 @@ warehouseRouter.patch('/products/:id/rack', requireRole('OWNER'), async (req, re
   try {
     const updated = await db.orm.public.Product
       .where({ id })
+      .where((p) => p.archivedAt.isNull())
       .update({ rackId: parsed.data.rackId });
     if (!updated) return res.status(404).json({ message: 'Barang tidak ditemukan' });
     res.json(updated);
@@ -59,7 +60,7 @@ warehouseRouter.get('/products/search', async (req, res) => {
   const safe = q.replace(/[\\%_]/g, '\\$&');
 
   const [found, racks, stock] = await Promise.all([
-    db.orm.public.Product.where((p) => p.name.ilike(`%${safe}%`)).all(),
+    db.orm.public.Product.where((p) => p.name.ilike(`%${safe}%`)).where((p) => p.archivedAt.isNull()).all(),
     db.orm.public.Rack.all(),
     stockByProduct(),
   ]);
@@ -79,7 +80,7 @@ warehouseRouter.get('/products/search', async (req, res) => {
 // ---------- Stok menipis (daftar belanja) ----------
 warehouseRouter.get('/low-stock', async (_req, res) => {
   const [products, stock] = await Promise.all([
-    db.orm.public.Product.all(),
+    db.orm.public.Product.where((p) => p.archivedAt.isNull()).all(),
     stockByProduct(),
   ]);
   const low = buildLowStockList(products, stock);

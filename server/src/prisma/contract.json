@@ -120,6 +120,16 @@
           },
           "Product": {
             "fields": {
+              "archivedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "categoryId": {
                 "nullable": false,
                 "type": {
@@ -285,6 +295,9 @@
             },
             "storage": {
               "fields": {
+                "archivedAt": {
+                  "column": "archivedAt"
+                },
                 "categoryId": {
                   "column": "categoryId"
                 },
@@ -1170,6 +1183,14 @@
             },
             "Product": {
               "columns": {
+                "archivedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "categoryId": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -1971,7 +1992,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "3484e6e8aa4e24dee74edf176acacc91c326179ffa5aa3e461dc992e67d0643e"
+    "storageHash": "12d76cbd02dced6d623a1a027997492a345cf902a0f872ac039158451088bd23"
   },
   "execution": {
     "executionHash": "8e200f4cc8c68a80dafe6ee9eac0be3aa453f40ef5d8b93f4796d0338bf74db3",

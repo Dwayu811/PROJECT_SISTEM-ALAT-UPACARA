@@ -150,4 +150,56 @@ describe('integrasi stok, gudang, dan kasir', { skip }, () => {
     const summary = report.body['summary'] as unknown as { revenue: number; transactions: number };
     assert.ok(summary.revenue >= 45_000 && summary.transactions >= 1);
   });
+
+  test('ubah barang: nama, harga, satuan berubah; SKU tidak bisa diubah; petugas ditolak', async () => {
+    const path = `/products/${productId}`;
+    assert.equal((await call(path, { method: 'PATCH', token: staff, body: { price: 1 } })).status, 403);
+    assert.equal((await call(path, { method: 'PATCH', token: owner, body: { sku: 'GANTI' } })).status, 400);
+    assert.equal((await call(path, { method: 'PATCH', token: owner, body: { price: -1 } })).status, 400);
+    const edit = await call(path, {
+      method: 'PATCH',
+      token: owner,
+      body: { name: `Bendera Baru ${tag}`, price: 17_500, unit: 'lembar', rackId: null },
+    });
+    assert.equal(edit.status, 200);
+    assert.equal(edit.body['sku'], tag);
+    const product = ((await call('/products', { token: staff })).body as unknown as Json[]).find((p) => p['id'] === productId)!;
+    assert.deepEqual([product['name'], product['price'], product['unit'], product['rackId'], product['stock']], [`Bendera Baru ${tag}`, 17_500, 'lembar', null, 3]);
+    assert.match(String(product['qrCode']), /^TAU-/);
+  });
+
+  test('hapus barang yang punya riwayat: diarsipkan, hilang dari kasir dan stok, bisa diaktifkan lagi', async () => {
+    const del = await call(`/products/${productId}`, { method: 'DELETE', token: owner });
+    assert.equal(del.status, 200);
+    assert.equal(del.body['result'], 'archived');
+    const active = (await call('/products', { token: staff })).body as unknown as Json[];
+    assert.ok(!active.some((p) => p['id'] === productId));
+    assert.equal((await call('/products?arsip=1', { token: staff })).status, 403);
+    const archived = (await call('/products?arsip=1', { token: owner })).body as unknown as Json[];
+    assert.equal(archived.find((p) => p['id'] === productId)?.['stock'], 3);
+    const sale = await call('/sales', { token: staff, body: { items: [{ productId, quantity: 1 }], paid: 100_000 } });
+    assert.equal(sale.status, 400);
+    const restock = await call('/purchases', { token: staff, body: { supplierName: 'X', items: [{ productId, quantity: 1, unitCost: 1 }] } });
+    assert.equal(restock.status, 400);
+    const today = new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10);
+    const report = await call(`/reports/sales?from=${today}&to=${today}`, { token: owner });
+    assert.ok((report.body['products'] as unknown as Json[]).some((p) => p['productId'] === productId), 'tetap ada di laporan');
+
+    assert.equal((await call(`/products/${productId}/restore`, { token: owner, body: {} })).status, 200);
+    assert.ok(((await call('/products', { token: staff })).body as unknown as Json[]).some((p) => p['id'] === productId));
+  });
+
+  test('hapus barang tanpa riwayat: terhapus permanen', async () => {
+    const categories = (await call('/categories', { token: staff })).body as unknown as Json[];
+    const categoryId = categories.find((c) => c['name'] === tag)!['id'];
+    const created = await call('/products', { token: owner, body: { name: `Salah ketik ${tag}`, sku: `${tag}-X`, price: 1, categoryId } });
+    assert.equal(created.status, 201);
+    const id = created.body['id'];
+    assert.equal((await call(`/products/${id}`, { method: 'DELETE', token: staff })).status, 403);
+    const del = await call(`/products/${id}`, { method: 'DELETE', token: owner });
+    assert.deepEqual([del.status, del.body['result']], [200, 'deleted']);
+    assert.equal((await call(`/products/${id}`, { method: 'DELETE', token: owner })).status, 404);
+    const again = await call('/products', { token: owner, body: { name: 'Lagi', sku: `${tag}-X`, price: 1, categoryId } });
+    assert.equal(again.status, 201, 'SKU barang yang terhapus permanen boleh dipakai lagi');
+  });
 });

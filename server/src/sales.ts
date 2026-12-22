@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { db } from './prisma/db.js';
 import { requireAuth, type AuthUser } from './middleware.js';
 import { orderProductQuantitiesForLock, stockBalance } from './stock.js';
+import { archivedProductMessage, isActive } from './product-status.js';
 import { SaleError, assertStockAvailable, calculateSale, mergeSaleItems, type SaleLine } from './checkout.js';
 
 export const salesRouter = Router();
@@ -38,6 +39,7 @@ salesRouter.post('/sales', async (req, res) => {
       for (const [productId, quantity] of orderProductQuantitiesForLock(qtyById)) {
         const product = await tx.orm.public.Product.where({ id: productId }).forNoKeyUpdate().first();
         if (!product) throw new SaleError(`Barang #${productId} tidak ditemukan`);
+        if (!isActive(product)) throw new SaleError(archivedProductMessage(product.name));
 
         const moves = await tx.orm.public.StockMovement
           .select('type', 'quantity')

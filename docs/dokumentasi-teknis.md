@@ -54,7 +54,8 @@ Browser ──► nginx (container web, port 8080)
 │   ├── src/index.ts        Titik masuk: middleware keamanan, rate limit, router
 │   ├── src/auth.ts         Login
 │   ├── src/middleware.ts   requireAuth, requireRole
-│   ├── src/catalog.ts      Kategori, barang, pergerakan stok
+│   ├── src/catalog.ts      Kategori, barang (tambah, ubah, hapus/arsip), pergerakan stok
+│   ├── src/product-status.ts  Aturan barang arsip
 │   ├── src/purchases.ts    Restok / pembelian
 │   ├── src/warehouse.ts    Rak, penempatan, pencarian lokasi, stok menipis
 │   ├── src/sales.ts        Transaksi kasir dan nota
@@ -82,7 +83,7 @@ Skema lengkap ada di `server/src/prisma/contract.prisma`.
 | `User` | Akun, `role` = `OWNER` atau `STAFF`, password dalam bentuk hash bcrypt | |
 | `Category` | Kategori barang, nama unik | punya banyak `Product` |
 | `Rack` | Rak gudang, `code` unik | punya banyak `Product` |
-| `Product` | Nama, `sku` unik, `qrCode` unik (kode label QR permanen), `price`, `minStock` | milik satu `Category`, boleh di satu `Rack` |
+| `Product` | Nama, `sku` unik, `qrCode` unik (kode label QR permanen), `unit`, `price`, `minStock`, `archivedAt` (terisi bila barang dihapus tetapi punya riwayat) | milik satu `Category`, boleh di satu `Rack` |
 | `StockMovement` | Pergerakan stok: `type` `IN` / `OUT` / `ADJUST`, `quantity`, catatan | ke `Product`, `User`, opsional `Purchase` |
 | `Purchase`, `PurchaseItem` | Transaksi restok dari pemasok dan barisnya | |
 | `Sale`, `SaleItem` | Transaksi kasir (`total`, `paid`, `change`) dan barisnya | |
@@ -91,6 +92,8 @@ Skema lengkap ada di `server/src/prisma/contract.prisma`.
 - `IN` menambah stok (dari restok).
 - `OUT` mengurangi stok (dari kasir atau barang keluar).
 - `ADJUST` bisa positif atau negatif (koreksi).
+
+**Barang dihapus.** Barang yang belum pernah punya pergerakan stok, penjualan, atau restok dihapus permanen. Barang yang sudah punya riwayat hanya diisi `archivedAt`, supaya nota, laporan, dan riwayat stok tetap utuh. Barang arsip tidak muncul di daftar barang, kasir, daftar belanja, dan pencarian lokasi, dan kasir, restok, serta pergerakan stok menolaknya. Laporan penjualan tetap memuatnya. Stoknya tetap tersimpan dan kembali saat barang diaktifkan lagi.
 
 Dengan cara ini setiap perubahan stok tercatat siapa, kapan, dan kenapa. Transaksi kasir, restok, dan pergerakan stok dijalankan dalam transaksi database dengan penguncian baris barang (`FOR NO KEY UPDATE`, diurutkan berdasarkan ID) supaya dua kasir bersamaan tidak membuat stok minus.
 
@@ -106,8 +109,11 @@ Semua endpoint diawali `/api`. Selain `/health` dan `/auth/login`, semua butuh h
 | POST | `/auth/login` | publik | Login, mengembalikan token dan data user |
 | GET | `/categories` | semua | Daftar kategori |
 | POST | `/categories` | pemilik | Tambah kategori |
-| GET | `/products` | semua | Daftar barang beserta stok dan status `lowStock` |
+| GET | `/products` | semua | Daftar barang aktif beserta stok dan status `lowStock`, urut SKU. `?arsip=1` (pemilik) untuk barang yang dihapus |
 | POST | `/products` | pemilik | Tambah barang |
+| PATCH | `/products/:id` | pemilik | Ubah nama, satuan, harga, stok minimum, kategori, rak. SKU dan kode QR ditolak (tidak bisa diubah) |
+| DELETE | `/products/:id` | pemilik | Hapus barang. Tanpa riwayat: dihapus permanen (`result: deleted`). Ada riwayat: diarsipkan (`result: archived`) |
+| POST | `/products/:id/restore` | pemilik | Aktifkan lagi barang arsip |
 | POST | `/stock-movements` | semua | Barang keluar (`OUT`) atau koreksi (`ADJUST`) |
 | POST | `/purchases` | semua | Restok dari pemasok, menambah stok (`IN`) |
 | GET | `/purchases` | semua | Riwayat restok |
@@ -239,5 +245,5 @@ Skrip meminta konfirmasi, membuat backup keadaan sekarang dulu, lalu mengganti i
 
 - Hosting produksi, domain, dan HTTPS (#39). Aplikasi sengaja masih di localhost.
 - Stok kain KW-002 s.d. KW-009 masih dalam hitungan gulung (lihat catatan data di atas). Gudang fisik punya 4 rak sedangkan sistem memakai 5 (satu per kategori); kode rak perlu dicocokkan dengan rak sebenarnya.
-- Fitur ubah dan hapus barang, kategori, dan rak belum ada di antarmuka.
+- Ubah dan hapus kategori serta rak belum ada di antarmuka (ubah dan hapus barang sudah ada).
 - Ganti password dan manajemen akun lewat aplikasi belum ada.

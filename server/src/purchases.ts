@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { db } from './prisma/db.js';
 import { requireAuth, type AuthUser } from './middleware.js';
 import { orderProductQuantitiesForLock } from './stock.js';
+import { archivedProductMessage, isActive } from './product-status.js';
 
 export const purchasesRouter = Router();
 purchasesRouter.use(requireAuth);
@@ -12,7 +13,7 @@ const MAX_DATABASE_INT = 2_147_483_647;
 class PurchaseError extends Error {
   constructor(
     message: string,
-    readonly statusCode: 404,
+    readonly statusCode: 400 | 404,
   ) {
     super(message);
   }
@@ -67,6 +68,7 @@ purchasesRouter.post('/purchases', async (req, res) => {
           .forNoKeyUpdate()
           .first();
         if (!product) throw new PurchaseError(`Barang #${productId} tidak ditemukan`, 404);
+        if (!isActive(product)) throw new PurchaseError(archivedProductMessage(product.name), 400);
       }
 
       const purchase = await tx.orm.public.Purchase.create({
