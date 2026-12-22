@@ -28,7 +28,7 @@ Kalau salah password 10 kali, login dikunci 15 menit. Tunggu, lalu coba lagi.
 | **Ringkasan** | Jumlah barang, total stok, barang yang perlu direstok, persediaan per kategori |
 | **Barang** | Daftar barang, cari barang, tambah kategori dan barang, ubah dan hapus barang (pemilik) |
 | **Stok** | Restok dari pemasok, barang keluar, koreksi, daftar belanja. Angka oranye di menu ini = jumlah barang yang perlu direstok |
-| **Gudang** | Daftar rak, penempatan barang, cari lokasi barang, cetak label |
+| **Gudang** | Kartu rak beserta isinya, pindah barang antar rak, cari lokasi barang, cetak label barang dan label rak |
 | **Kasir** | Melayani pembeli dan mencetak nota |
 | **Laporan** | Laporan penjualan: omzet, transaksi, barang terjual. Hanya terlihat oleh pemilik |
 
@@ -37,7 +37,7 @@ Kalau salah password 10 kali, login dikunci 15 menit. Tunggu, lalu coba lagi.
 ### Menambah kategori dan barang
 1. Buka **Barang**.
 2. Di **Kategori Baru**, ketik nama kategori, klik **Tambah**.
-3. Di **Tambah Barang**, isi **Nama**, **SKU** (kode barang, tidak boleh sama dengan barang lain), **Harga**, dan **Stok min.**
+3. Klik **Tambah barang** di kanan atas daftar. Di form **Tambah Barang**, isi **Nama**, **SKU** (kode barang, tidak boleh sama dengan barang lain), **Harga**, dan **Stok min.**
 4. Pilih **Kategori** dari daftar. Kalau kategorinya belum ada, tambahkan dulu di langkah 2.
 5. Pilih **Rak** bila sudah ada, lalu klik **Simpan Barang**.
 
@@ -67,8 +67,12 @@ Setiap barang punya **kode QR permanen** yang tampil di bawah SKU di daftar bara
 
 ### Menambah rak dan menempatkan barang
 1. Buka **Gudang**.
-2. Di **Tambah Rak**, isi **Kode Rak** (misalnya `A1`) dan **Keterangan** (misalnya "Rak bendera, depan kiri").
-3. Di **Tempatkan Barang**, pilih **Barang** dan **Rak**, klik **Simpan Lokasi**.
+2. Klik **Rak baru**, isi **Kode rak** (misalnya `R6`) dan **Keterangan** (misalnya "Rak kaca depan, kain dan wastra"), klik **Simpan rak**.
+3. Setiap rak tampil sebagai kartu berisi jumlah barang dan barang yang stoknya menipis. Kartu **Belum ditempatkan** berisi barang yang belum punya rak.
+4. Klik sebuah kartu untuk melihat isi rak. Untuk memindahkan barang, pilih rak tujuan di **Pindah ke…** pada baris barang itu.
+5. Klik **Cetak label rak** untuk mencetak papan nama rak (kode besar, keterangan, dan daftar isinya) untuk ditempel di rak.
+
+Di halaman **Barang**, daftar bisa disaring per kategori atau **Stok menipis**, dan kolom **Lokasi** menunjukkan rak tiap barang. **Cetak QR** mencetak label QR untuk barang yang sedang tampil saja.
 
 ## 4. Pekerjaan harian petugas
 
@@ -89,9 +93,9 @@ Dipakai untuk barang yang keluar **bukan karena dijual**, misalnya rusak, hilang
 Stok tidak bisa dibuat minus. Kalau ditolak, periksa lagi jumlah stok di aplikasi.
 
 ### Mencari lokasi barang
-1. Buka **Gudang**, bagian **Cari Lokasi Barang**.
-2. Ketik sebagian nama barang, misalnya `bendera`.
-3. Hasilnya menampilkan kode rak dan stok. Klik **Cetak label** untuk mencetak label rak barang itu.
+1. Buka **Gudang**, lalu ketik sebagian nama atau kode barang di kolom cari, misalnya `dupa` atau `WD-012`. Hasilnya langsung muncul tanpa perlu menekan tombol.
+2. Setiap hasil menampilkan kode rak di sebelah kiri, beserta stoknya. Rak yang berisi barang itu ikut ditandai **cocok**, sedangkan rak lain dibuat pudar.
+3. Klik kode rak di hasil pencarian untuk membuka isi rak itu. Klik **Label** untuk mencetak label barang beserta lokasinya.
 
 ## 5. Melayani pembeli di kasir
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -84,12 +85,14 @@ export default function Products() {
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [categoryName, setCategoryName] = useState('')
+  const [newCategory, setNewCategory] = useState('')
   const [form, setForm] = useState<ProductForm>(emptyForm)
   const [editing, setEditing] = useState<Product | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<number | null>(null)
   const [view, setView] = useState<'active' | 'archived'>('active')
   const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState<'all' | 'low' | number>('all')
+  const [formOpen, setFormOpen] = useState(false)
   const formRef = useRef<HTMLDivElement>(null)
   const noticeRef = useRef<HTMLDivElement>(null)
 
@@ -137,6 +140,7 @@ export default function Products() {
 
   function startEdit(product: Product) {
     setEditing(product)
+    setFormOpen(true)
     setForm(formFromProduct(product))
     setConfirmDelete(null)
     setError('')
@@ -153,15 +157,26 @@ export default function Products() {
     setForm(emptyForm)
   }
 
+  function closeForm() {
+    cancelEdit()
+    setFormOpen(false)
+  }
+
+  function openAddForm() {
+    cancelEdit()
+    setFormOpen(true)
+    setTimeout(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0)
+  }
+
   async function createCategory(e: FormEvent) {
     e.preventDefault()
     setError('')
     try {
       await api<Category>('/categories', {
         method: 'POST',
-        body: JSON.stringify({ name: categoryName }),
+        body: JSON.stringify({ name: newCategory }),
       })
-      setCategoryName('')
+      setNewCategory('')
       await load()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal menyimpan kategori')
@@ -188,6 +203,7 @@ export default function Products() {
         })
         setMessage(`${form.name} disimpan.`)
         setEditing(null)
+        setFormOpen(false)
       } else {
         await api<Product>('/products', {
           method: 'POST',
@@ -244,16 +260,22 @@ export default function Products() {
 
   const list = view === 'archived' ? archived : products
   const keyword = query.trim().toLowerCase()
-  const shown = keyword
-    ? list.filter((p) => [p.name, p.sku, p.qrCode ?? ''].some((v) => v.toLowerCase().includes(keyword)))
-    : list
+  const categoryName = new Map(categories.map((c) => [c.id, c.name]))
+  const rackCode = new Map(racks.map((r) => [r.id, r.code]))
+  const lowCount = products.filter((p) => p.lowStock).length
+  const shown = list.filter((p) =>
+    (filter === 'all' || (filter === 'low' ? view === 'active' && p.lowStock : p.categoryId === filter)) &&
+    (!keyword || [p.name, p.sku, p.qrCode ?? ''].some((v) => v.toLowerCase().includes(keyword))),
+  )
+  const chip = (active: boolean) =>
+    `shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition ${active ? 'border-primary bg-primary text-primary-foreground' : 'bg-card hover:border-primary/50'}`
 
   return (
     <AppLayout title="Barang">
-      <div className={`grid gap-4 ${canManage ? 'lg:grid-cols-[320px_1fr]' : ''}`}>
-        {canManage && <div className="scroll-mt-20 space-y-4" ref={formRef}>
+      <div className={`grid gap-4 ${canManage && formOpen ? 'lg:grid-cols-[320px_1fr]' : ''}`}>
+        {canManage && formOpen && <div className="scroll-mt-20 space-y-4 lg:sticky lg:top-24 lg:self-start" ref={formRef}>
           <Card className={editing ? 'ring-2 ring-primary' : ''}>
-            <CardHeader><CardTitle>{editing ? 'Ubah Barang' : 'Tambah Barang'}</CardTitle></CardHeader>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0"><CardTitle>{editing ? 'Ubah Barang' : 'Tambah Barang'}</CardTitle><Button type="button" variant="ghost" size="sm" aria-label="Tutup form" onClick={closeForm}><X className="size-4" aria-hidden="true" /></Button></CardHeader>
             <CardContent>
               <form onSubmit={saveProduct} className="space-y-3">
                 <div className="space-y-1"><Label htmlFor="product-name">Nama</Label><Input id="product-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></div>
@@ -276,7 +298,7 @@ export default function Products() {
                 {editing && <p className="text-xs text-muted-foreground">Mengubah harga tidak mengubah nota dan laporan transaksi yang sudah ada. Stok diubah lewat menu Stok.</p>}
                 <div className="flex gap-2">
                   <Button type="submit" className="flex-1" disabled={saving}>{saving ? 'Menyimpan...' : editing ? 'Simpan Perubahan' : 'Simpan Barang'}</Button>
-                  {editing && <Button type="button" variant="outline" onClick={cancelEdit}>Batal</Button>}
+                  <Button type="button" variant="outline" onClick={closeForm}>Batal</Button>
                 </div>
               </form>
             </CardContent>
@@ -284,7 +306,7 @@ export default function Products() {
           <Card>
             <CardHeader><CardTitle>Kategori Baru</CardTitle></CardHeader>
             <CardContent>
-              <form onSubmit={createCategory} className="flex gap-2"><Input value={categoryName} onChange={(e) => setCategoryName(e.target.value)} placeholder="Nama kategori" required /><Button type="submit">Tambah</Button></form>
+              <form onSubmit={createCategory} className="flex gap-2"><Input value={newCategory} onChange={(e) => setNewCategory(e.target.value)} placeholder="Nama kategori" required /><Button type="submit">Tambah</Button></form>
             </CardContent>
           </Card>
         </div>}
@@ -292,15 +314,20 @@ export default function Products() {
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
             <CardTitle>Daftar Barang</CardTitle>
-            {view === 'active' && (
-              <Button type="button" size="sm" variant="outline" disabled={products.length === 0} onClick={() => printQr(products)}>
-                Cetak semua QR
-              </Button>
-            )}
+            <div className="flex flex-wrap gap-2">
+              {view === 'active' && (
+                <Button type="button" size="sm" variant="outline" disabled={shown.length === 0} onClick={() => printQr(shown)}>
+                  {shown.length === products.length ? 'Cetak semua QR' : `Cetak QR (${shown.length})`}
+                </Button>
+              )}
+              {canManage && !formOpen && (
+                <Button type="button" size="sm" className="gap-1.5" onClick={openAddForm}><Plus className="size-4" aria-hidden="true" />Tambah barang</Button>
+              )}
+            </div>
           </CardHeader>
           <CardContent>
             <div className="mb-3 flex flex-wrap items-center gap-2">
-              <Input className="max-w-xs" type="search" placeholder="Cari nama atau kode barang" aria-label="Cari barang" value={query} onChange={(e) => setQuery(e.target.value)} />
+              <Input className="max-w-xs flex-1" type="search" placeholder="Cari barang atau kode" aria-label="Cari barang" value={query} onChange={(e) => setQuery(e.target.value)} />
               {canManage && (
                 <div className="flex gap-1" role="group" aria-label="Tampilkan">
                   <Button type="button" size="sm" variant={view === 'active' ? 'default' : 'outline'} aria-pressed={view === 'active'} onClick={() => { setView('active'); setConfirmDelete(null) }}>Aktif ({products.length})</Button>
@@ -308,6 +335,16 @@ export default function Products() {
                 </div>
               )}
             </div>
+            {view === 'active' && (
+              <div className="-mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible" role="group" aria-label="Saring barang">
+                <button type="button" className={chip(filter === 'all')} aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>Semua ({products.length})</button>
+                {categories.map((c) => {
+                  const count = products.filter((p) => p.categoryId === c.id).length
+                  return count > 0 && <button key={c.id} type="button" className={chip(filter === c.id)} aria-pressed={filter === c.id} onClick={() => setFilter(c.id)}>{c.name} ({count})</button>
+                })}
+                {lowCount > 0 && <button type="button" className={`${chip(filter === 'low')} ${filter === 'low' ? '' : 'border-red-200 text-red-700'}`} aria-pressed={filter === 'low'} onClick={() => setFilter('low')}>Stok menipis ({lowCount})</button>}
+              </div>
+            )}
             {loading && <p>Memuat...</p>}
             <div ref={noticeRef} className="scroll-mt-24">
               {error && <p role="alert" className="mb-3 text-sm text-red-600">{error}</p>}
@@ -321,10 +358,11 @@ export default function Products() {
             )}
             {!loading && shown.length > 0 && (
               <Table>
-                <TableHeader><TableRow><TableHead>Barang</TableHead><TableHead className="hidden text-right sm:table-cell">Harga</TableHead><TableHead className="text-right">Stok</TableHead><TableHead className="text-right">Aksi</TableHead></TableRow></TableHeader>
+                <TableHeader><TableRow><TableHead>Barang</TableHead><TableHead className="hidden xl:table-cell">Lokasi</TableHead><TableHead className="hidden text-right sm:table-cell">Harga</TableHead><TableHead className="text-right">Stok</TableHead><TableHead className="text-right">Aksi</TableHead></TableRow></TableHeader>
                 <TableBody>{shown.map((p) => (
                   <TableRow key={p.id} className={editing?.id === p.id ? 'bg-primary/5' : ''}>
-                    <TableCell className="min-w-32 whitespace-normal"><p>{p.name}</p><p className="text-xs text-muted-foreground">{p.sku}{p.qrCode && <span className="ml-1.5 font-mono" title="Kode QR permanen">{p.qrCode}</span>}</p><p className="text-xs sm:hidden">{rupiah(p.price)}{p.unit && `/${p.unit}`}</p></TableCell>
+                    <TableCell className="min-w-32 whitespace-normal"><p>{p.name}</p><p className="text-xs text-muted-foreground">{p.sku}{p.qrCode && <span className="ml-1.5 font-mono" title="Kode QR permanen">{p.qrCode}</span>}</p>{filter !== p.categoryId && <p className="text-xs text-muted-foreground">{categoryName.get(p.categoryId)}</p>}<p className="text-xs sm:hidden">{rupiah(p.price)}{p.unit && `/${p.unit}`}</p><p className="text-xs text-muted-foreground xl:hidden">Rak: {p.rackId != null ? (rackCode.get(p.rackId) ?? '-') : 'belum ada'}</p></TableCell>
+                    <TableCell className="hidden xl:table-cell">{p.rackId != null && rackCode.has(p.rackId) ? <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">{rackCode.get(p.rackId)}</span> : <span className="text-xs text-amber-700">Belum ada</span>}</TableCell>
                     <TableCell className="hidden text-right sm:table-cell">{rupiah(p.price)}{p.unit && <span className="text-xs text-muted-foreground">/{p.unit}</span>}</TableCell>
                     <TableCell className="text-right"><p>{p.stock}{p.unit && <span className="text-xs text-muted-foreground"> {p.unit}</span>}</p>{view === 'active' && p.lowStock && <p className="mt-0.5 text-xs font-medium text-red-700">Stok menipis</p>}</TableCell>
                     <TableCell className="text-right">

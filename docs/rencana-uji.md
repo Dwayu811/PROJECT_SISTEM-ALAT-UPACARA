@@ -88,9 +88,11 @@ Prioritas: T = tinggi, S = sedang, R = rendah. Hasil diisi: Lulus / Gagal / Tida
 
 | ID | Prioritas | Langkah | Hasil yang diharapkan | Hasil | Catatan |
 |---|---|---|---|---|---|
-| GD-01 | T | Pemilik menambah rak dan menempatkan barang di rak itu | Kode rak tampil pada barang | | |
-| GD-02 | T | Cari barang berdasarkan sebagian nama | Barang ditemukan beserta kode rak dan stoknya | | |
-| GD-03 | S | Cetak label rak barang | Jendela cetak terbuka berisi nama barang dan kode rak | | |
+| GD-01 | T | Pemilik menambah rak, membuka rak lain, lalu memindahkan satu barang lewat **Pindah ke…** | Jumlah barang di kedua kartu rak berubah; kolom Lokasi di halaman Barang ikut berubah | | |
+| GD-02 | T | Ketik sebagian nama barang di kolom cari Gudang | Barang ditemukan beserta kode rak dan stok; kartu rak yang berisi barang itu ditandai **cocok** | | |
+| GD-03 | S | Cetak label barang dan **Cetak label rak** | Jendela cetak berisi nama barang dan lokasi; label rak berisi kode, keterangan, dan daftar isi | | |
+| GD-07 | S | Pindahkan semua barang dari kartu **Belum ditempatkan** | Kartu itu hilang | | |
+| GD-08 | S | Di halaman Barang, klik filter kategori dan **Stok menipis** | Daftar hanya berisi barang yang sesuai; **Cetak QR** hanya mencetak barang yang tampil | | |
 | GD-04 | T | Turunkan stok barang sampai sama dengan stok minimum | Barang muncul di "Stok Menipis / Daftar Belanja" dan angka di menu Stok bertambah | | |
 | GD-05 | S | Klik Cetak di daftar belanja | Jendela cetak berisi semua barang, kolom saran beli = 2 × minimum − stok | | |
 | GD-06 | S | Klik Unduh CSV, buka file di Excel | File terbuka rapi per kolom | | |
