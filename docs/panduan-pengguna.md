@@ -97,13 +97,23 @@ Stok tidak bisa dibuat minus. Kalau ditolak, periksa lagi jumlah stok di aplikas
 2. Setiap hasil menampilkan kode rak di sebelah kiri, beserta stoknya. Rak yang berisi barang itu ikut ditandai **cocok**, sedangkan rak lain dibuat pudar.
 3. Klik kode rak di hasil pencarian untuk membuka isi rak itu. Klik **Label** untuk mencetak label barang beserta lokasinya.
 
+### Tips mencari barang
+Kolom cari di **Barang**, **Gudang**, dan **Kasir** bekerja dengan cara yang sama:
+- Urutan kata bebas dan huruf besar/kecil tidak berpengaruh. `kain putih` dan `putih kain` memberi hasil yang sama.
+- Kode boleh diketik tanpa tanda hubung: `wd012` sama dengan `WD-012`.
+- Bisa juga mencari nama kategori atau satuan, misalnya `wastra` atau `botol`.
+- Hasil yang paling mirip tampil paling atas, dan bagian yang cocok diberi warna.
+- Kalau salah ketik dan tidak ada hasil, muncul saran **Mungkin maksudnya …?**. Klik sarannya untuk mencari ulang.
+- Di komputer, tekan `/` untuk langsung mengetik di kolom cari, dan `Esc` untuk mengosongkannya.
+- Di halaman **Barang**, kalau ada barang cocok yang tersembunyi oleh filter kategori, muncul tombol **Cari di semua barang**.
+
 ## 5. Melayani pembeli di kasir
 
 1. Buka **Kasir**.
 2. Masukkan barang dengan salah satu cara berikut, lalu ulangi untuk barang lain:
    - **Scan QR:** klik **Scan QR**, izinkan kamera bila diminta, lalu arahkan kamera ke label QR barang. Barang otomatis terpilih dan kursor pindah ke **Jumlah**. Ketik jumlahnya lalu tekan Enter. Kamera tetap terbuka untuk barang berikutnya; klik **Tutup kamera** bila sudah selesai.
    - **Kode QR / SKU:** ketik kode QR (misalnya `TAU-5TP3BHY4`) atau SKU barang, atau scan dengan scanner barcode USB, lalu tekan Enter. Setelah itu isi **Jumlah** dan tekan Enter.
-   - **Manual:** pilih **Barang**, isi **Jumlah**, klik **Tambahkan**.
+   - **Cari nama:** ketik sebagian nama di kolom **Barang**, misalnya `dupa 4`. Pilih hasilnya dengan klik, atau dengan panah atas/bawah lalu Enter. Isi **Jumlah**, lalu tekan Enter atau klik **Tambahkan**. Setelah itu kursor kembali ke kolom **Barang** untuk barang berikutnya.
    - Barang yang stoknya habis tidak bisa dipilih.
    - Salah masukkan barang? Klik **×** di baris keranjang untuk menghapusnya.
 3. Periksa **Total**.
@@ -180,7 +190,7 @@ Selama masa percobaan, aplikasi dijalankan berdampingan dengan catatan manual ya
 | Halaman tidak terbuka | Pastikan Docker Desktop berjalan. Tunggu 1 menit setelah komputer dinyalakan, lalu muat ulang halaman |
 | "Belum login" atau "Token tidak valid" | Login ulang. Token login berlaku 8 jam |
 | "Terlalu banyak percobaan login" | Tunggu 15 menit |
-| Kamera tidak bisa dibuka di kasir | Kamera hanya bisa dipakai di komputer yang menjalankan aplikasi (alamat `localhost`). Di HP lewat alamat IP Wi-Fi, browser menolak kamera. Pakai kolom **Kode QR / SKU** atau pilih barang manual |
+| Kamera tidak bisa dibuka di kasir | Kamera hanya bisa dipakai di komputer yang menjalankan aplikasi (alamat `localhost`). Di HP lewat alamat IP Wi-Fi, browser menolak kamera. Pakai kolom **Kode QR / SKU** atau cari nama barang di kolom **Barang** |
 | "Izin kamera ditolak" | Klik ikon gembok di address bar, izinkan Kamera, lalu muat ulang halaman |
 | Jendela cetak tidak muncul | Izinkan pop-up di browser untuk `localhost:8080` |
 | Lupa password | Hubungi tim pengembang. Ganti password belum bisa dilakukan dari aplikasi |

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { MapPin, PackageSearch, Plus, Printer, X } from 'lucide-react'
+import { MapPin, Plus, Printer, X } from 'lucide-react'
 import AppLayout from '@/components/AppLayout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -7,6 +7,9 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { escapeHtml, printHtml } from '@/lib/print'
 import { api, getUser } from '@/lib/api'
+import { searchItems, suggestQuery } from '@/lib/search'
+import Highlight from '@/components/Highlight'
+import SearchBox from '@/components/SearchBox'
 
 type Rack = { id: number; code: string; description?: string | null }
 type Product = {
@@ -73,10 +76,10 @@ export default function Warehouse() {
     return map
   }, [products, rackById])
 
-  const keyword = query.trim().toLowerCase()
-  const matches = keyword
-    ? products.filter((p) => p.name.toLowerCase().includes(keyword) || p.sku.toLowerCase().includes(keyword))
-    : []
+  const keyword = query.trim()
+  const searchable = (p: Product) => ({ name: p.name, sku: p.sku, extra: `${p.rackId != null ? (rackById.get(p.rackId)?.code ?? '') : ''} ${p.unit ?? ''}` })
+  const matches = keyword ? searchItems(products, keyword, searchable) : []
+  const suggestion = keyword && matches.length === 0 ? suggestQuery(products, keyword, searchable) : null
   const matchCount = (key: RackKey) => matches.filter((p) => (p.rackId != null && rackById.has(p.rackId) ? p.rackId : UNPLACED) === key).length
 
   const rackLabel = (key: RackKey) => (key === UNPLACED ? 'Belum ditempatkan' : (rackById.get(key)?.code ?? '?'))
@@ -142,17 +145,7 @@ export default function Warehouse() {
     <AppLayout title="Gudang">
       <Card className="mb-4">
         <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
-            <PackageSearch className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <Input
-              type="search"
-              className="h-10 pl-8"
-              placeholder="Cari barang, mis. dupa atau WD-012"
-              aria-label="Cari lokasi barang"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </div>
+          <SearchBox className="flex-1" shortcut value={query} onChange={setQuery} placeholder="Cari barang, mis. dupa atau WD-012" label="Cari lokasi barang" />
           {canManage && (
             <Button type="button" variant="outline" className="gap-2" onClick={() => setShowRackForm(!showRackForm)} aria-expanded={showRackForm}>
               {showRackForm ? <X className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
@@ -179,7 +172,10 @@ export default function Warehouse() {
           <CardHeader><CardTitle className="text-base">Hasil pencarian ({matches.length})</CardTitle></CardHeader>
           <CardContent>
             {matches.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Tidak ada barang yang cocok dengan “{query.trim()}”.</p>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                <p>Tidak ada barang yang cocok dengan “{keyword}”.</p>
+                {suggestion && <p>Mungkin maksudnya <button type="button" className="font-medium text-primary underline underline-offset-2" onClick={() => setQuery(suggestion)}>{suggestion}</button>?</p>}
+              </div>
             ) : (
               <ul className="divide-y">
                 {matches.map((p) => {
@@ -196,8 +192,8 @@ export default function Warehouse() {
                         <span className={key === UNPLACED ? 'text-xs' : 'text-lg leading-none'}>{key === UNPLACED ? 'Belum ada' : rackLabel(key)}</span>
                       </button>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate font-medium">{p.name}</p>
-                        <p className="text-xs text-muted-foreground">{p.sku} · stok {withUnit(p.stock, p.unit)}{p.lowStock && <span className="ml-1 font-medium text-red-700">· menipis</span>}</p>
+                        <p className="truncate font-medium"><Highlight text={p.name} query={keyword} /></p>
+                        <p className="text-xs text-muted-foreground"><Highlight text={p.sku} query={keyword} /> · stok {withUnit(p.stock, p.unit)}{p.lowStock && <span className="ml-1 font-medium text-red-700">· menipis</span>}</p>
                       </div>
                       <Button type="button" variant="ghost" size="sm" className="gap-1" onClick={() => printProductLabel(p)}><Printer className="size-3.5" aria-hidden="true" />Label</Button>
                     </li>

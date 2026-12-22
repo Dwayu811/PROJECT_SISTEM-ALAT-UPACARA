@@ -15,6 +15,9 @@ import {
 import { api, getUser } from '@/lib/api'
 import AppLayout from '@/components/AppLayout'
 import { printQrLabels } from '@/lib/qr-labels'
+import { searchItems, suggestQuery } from '@/lib/search'
+import Highlight from '@/components/Highlight'
+import SearchBox from '@/components/SearchBox'
 
 type Product = {
   id: number
@@ -259,14 +262,16 @@ export default function Products() {
   }
 
   const list = view === 'archived' ? archived : products
-  const keyword = query.trim().toLowerCase()
+  const keyword = query.trim()
   const categoryName = new Map(categories.map((c) => [c.id, c.name]))
   const rackCode = new Map(racks.map((r) => [r.id, r.code]))
   const lowCount = products.filter((p) => p.lowStock).length
-  const shown = list.filter((p) =>
-    (filter === 'all' || (filter === 'low' ? view === 'active' && p.lowStock : p.categoryId === filter)) &&
-    (!keyword || [p.name, p.sku, p.qrCode ?? ''].some((v) => v.toLowerCase().includes(keyword))),
-  )
+  const searchable = (p: Product) => ({ name: p.name, sku: p.sku, qrCode: p.qrCode, extra: `${categoryName.get(p.categoryId) ?? ''} ${p.unit ?? ''}` })
+  const inFilter = list.filter((p) => filter === 'all' || (filter === 'low' ? view === 'active' && p.lowStock : p.categoryId === filter))
+  const shown = searchItems(inFilter, keyword, searchable)
+  // Barang yang cocok tapi tersembunyi oleh filter kategori/stok menipis.
+  const hiddenByFilter = keyword && filter !== 'all' ? searchItems(list, keyword, searchable).length - shown.length : 0
+  const suggestion = keyword && shown.length === 0 && hiddenByFilter === 0 ? suggestQuery(list, keyword, searchable) : null
   const chip = (active: boolean) =>
     `shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition ${active ? 'border-primary bg-primary text-primary-foreground' : 'bg-card hover:border-primary/50'}`
 
@@ -327,7 +332,7 @@ export default function Products() {
           </CardHeader>
           <CardContent>
             <div className="mb-3 flex flex-wrap items-center gap-2">
-              <Input className="max-w-xs flex-1" type="search" placeholder="Cari barang atau kode" aria-label="Cari barang" value={query} onChange={(e) => setQuery(e.target.value)} />
+              <SearchBox className="min-w-48 max-w-sm flex-1" shortcut value={query} onChange={setQuery} placeholder="Cari nama, kode, atau kategori" label="Cari barang" />
               {canManage && (
                 <div className="flex gap-1" role="group" aria-label="Tampilkan">
                   <Button type="button" size="sm" variant={view === 'active' ? 'default' : 'outline'} aria-pressed={view === 'active'} onClick={() => { setView('active'); setConfirmDelete(null) }}>Aktif ({products.length})</Button>
@@ -354,14 +359,23 @@ export default function Products() {
               <p className="mb-3 text-sm text-muted-foreground">Barang di sini sudah dihapus dari kasir, stok, dan gudang, tetapi riwayat dan laporannya tetap tersimpan.</p>
             )}
             {!loading && shown.length === 0 && (
-              <p className="text-sm text-muted-foreground">{keyword ? 'Tidak ada barang yang cocok.' : view === 'archived' ? 'Tidak ada barang yang dihapus.' : 'Belum ada barang.'}</p>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                <p>{keyword ? `Tidak ada barang yang cocok dengan “${keyword}”.` : view === 'archived' ? 'Tidak ada barang yang dihapus.' : 'Belum ada barang.'}</p>
+                {suggestion && <p>Mungkin maksudnya <button type="button" className="font-medium text-primary underline underline-offset-2" onClick={() => setQuery(suggestion)}>{suggestion}</button>?</p>}
+              </div>
             )}
+            {!loading && hiddenByFilter > 0 && (
+              <p className="mb-3 text-sm text-muted-foreground">
+                {hiddenByFilter} barang lain yang cocok tersembunyi oleh filter. <button type="button" className="font-medium text-primary underline underline-offset-2" onClick={() => setFilter('all')}>Cari di semua barang</button>
+              </p>
+            )}
+            {!loading && keyword && shown.length > 0 && <p className="mb-2 text-xs text-muted-foreground">{shown.length} barang cocok, yang paling mirip di atas.</p>}
             {!loading && shown.length > 0 && (
               <Table>
                 <TableHeader><TableRow><TableHead>Barang</TableHead><TableHead className="hidden xl:table-cell">Lokasi</TableHead><TableHead className="hidden text-right sm:table-cell">Harga</TableHead><TableHead className="text-right">Stok</TableHead><TableHead className="text-right">Aksi</TableHead></TableRow></TableHeader>
                 <TableBody>{shown.map((p) => (
                   <TableRow key={p.id} className={editing?.id === p.id ? 'bg-primary/5' : ''}>
-                    <TableCell className="min-w-32 whitespace-normal"><p>{p.name}</p><p className="text-xs text-muted-foreground">{p.sku}{p.qrCode && <span className="ml-1.5 font-mono" title="Kode QR permanen">{p.qrCode}</span>}</p>{filter !== p.categoryId && <p className="text-xs text-muted-foreground">{categoryName.get(p.categoryId)}</p>}<p className="text-xs sm:hidden">{rupiah(p.price)}{p.unit && `/${p.unit}`}</p><p className="text-xs text-muted-foreground xl:hidden">Rak: {p.rackId != null ? (rackCode.get(p.rackId) ?? '-') : 'belum ada'}</p></TableCell>
+                    <TableCell className="min-w-32 whitespace-normal"><p><Highlight text={p.name} query={keyword} /></p><p className="text-xs text-muted-foreground"><Highlight text={p.sku} query={keyword} />{p.qrCode && <span className="ml-1.5 font-mono" title="Kode QR permanen">{p.qrCode}</span>}</p>{filter !== p.categoryId && <p className="text-xs text-muted-foreground">{categoryName.get(p.categoryId)}</p>}<p className="text-xs sm:hidden">{rupiah(p.price)}{p.unit && `/${p.unit}`}</p><p className="text-xs text-muted-foreground xl:hidden">Rak: {p.rackId != null ? (rackCode.get(p.rackId) ?? '-') : 'belum ada'}</p></TableCell>
                     <TableCell className="hidden xl:table-cell">{p.rackId != null && rackCode.has(p.rackId) ? <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">{rackCode.get(p.rackId)}</span> : <span className="text-xs text-amber-700">Belum ada</span>}</TableCell>
                     <TableCell className="hidden text-right sm:table-cell">{rupiah(p.price)}{p.unit && <span className="text-xs text-muted-foreground">/{p.unit}</span>}</TableCell>
                     <TableCell className="text-right"><p>{p.stock}{p.unit && <span className="text-xs text-muted-foreground"> {p.unit}</span>}</p>{view === 'active' && p.lowStock && <p className="mt-0.5 text-xs font-medium text-red-700">Stok menipis</p>}</TableCell>

@@ -112,6 +112,10 @@ Prioritas: T = tinggi, S = sedang, R = rendah. Hasil diisi: Lulus / Gagal / Tida
 | KS-09 | S | Klik Uang pas | Uang dibayar terisi sama dengan total, kembalian Rp 0 | | |
 | KS-10 | S | Unduh nota dan cetak nota | File nota terunduh, jendela cetak berisi isi nota yang sama | | |
 | KS-12 | T | Klik **Scan QR** di komputer yang menjalankan aplikasi, arahkan ke label QR | Barang terpilih, kursor di kolom Jumlah; Enter menambahkan ke keranjang | | |
+| KS-14 | T | Di kolom **Barang** kasir ketik `dupa 4`, tekan Enter, isi jumlah 2, tekan Enter | Dupa 4 jam masuk keranjang 2 pak, kursor kembali ke kolom Barang | | |
+| KS-15 | S | Di kolom **Barang** kasir ketik `tumpng` | Tidak ditemukan, muncul saran "tumpeng"; klik sarannya menampilkan Tumpeng | | |
+| KS-16 | S | Di halaman Barang tekan `/`, ketik `putih kain` | Kursor langsung ke kolom cari; barang berisi kata putih dan kain tampil, kata yang cocok diberi warna | | |
+| KS-17 | S | Pilih filter kategori Dupa, lalu cari `putih` | Muncul keterangan barang lain tersembunyi oleh filter dan tombol **Cari di semua barang** | | |
 | KS-13 | S | Ketik kode QR (`TAU-...`) lalu Enter, ulangi dengan SKU, dan dengan kode yang tidak ada | Barang terpilih untuk kode QR dan SKU; kode tidak ada ditolak dengan pesan jelas | | |
 | KS-14 | S | Tolak izin kamera, lalu klik **Scan QR** | Tampil pesan izin kamera ditolak, kasir tetap bisa dipakai | | |
 | KS-11 | T | Ulangi KS-01 sampai KS-08 di HP | Semua tombol dan kolom bisa dipakai tanpa geser ke samping | | |

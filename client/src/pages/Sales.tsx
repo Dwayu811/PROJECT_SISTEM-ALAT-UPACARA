@@ -8,11 +8,17 @@ import { Label } from '@/components/ui/label'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { escapeHtml, printHtml } from '@/lib/print'
 import { api } from '@/lib/api'
+import { searchItems, suggestQuery } from '@/lib/search'
+import Highlight from '@/components/Highlight'
+import SearchBox from '@/components/SearchBox'
 
 type Product = { id: number; name: string; sku: string; qrCode: string | null; unit: string | null; price: number; stock: number }
 type CartItem = { productId: number; name: string; unit: string | null; price: number; quantity: number }
 type ReceiptItem = { name: string; unit: string | null; quantity: number; price: number; subtotal: number }
 type Receipt = { id: number; createdAt: string; items: ReceiptItem[]; total: number; paid: number; change: number }
+
+const searchable = (p: Product) => ({ name: p.name, sku: p.sku, qrCode: p.qrCode, extra: p.unit ?? '' })
+const PICK_LIMIT = 8
 
 const withUnit = (quantity: number, unit: string | null) => unit ? `${quantity} ${unit}` : String(quantity)
 
@@ -32,6 +38,10 @@ export default function Sales() {
   const [skuInput, setSkuInput] = useState('')
   const [scanMessage, setScanMessage] = useState('')
   const quantityRef = useRef<HTMLInputElement>(null)
+  const pickRef = useRef<HTMLInputElement>(null)
+  const [pickQuery, setPickQuery] = useState('')
+  const [pickOpen, setPickOpen] = useState(false)
+  const [pickIndex, setPickIndex] = useState(0)
 
   useEffect(() => {
     api<Product[]>('/products')
@@ -45,7 +55,7 @@ export default function Sales() {
     const product = products.find((p) => p.id === Number(productId))
     const amount = Number(quantity)
     if (!product || !Number.isInteger(amount) || amount < 1) {
-      setError('Pilih barang dan isi jumlah minimal 1.')
+      setError('Cari dan pilih barang dulu, lalu isi jumlah minimal 1.')
       return
     }
     const inCart = cart.find((item) => item.productId === product.id)?.quantity ?? 0
@@ -63,6 +73,39 @@ export default function Sales() {
       }
       return [...current, { productId: product.id, name: product.name, unit: product.unit, price: product.price, quantity: amount }]
     })
+    // Siap untuk barang berikutnya.
+    setProductId('')
+    setPickQuery('')
+    setQuantity('1')
+    pickRef.current?.focus()
+  }
+
+  const pickResults = pickQuery.trim() ? searchItems(products, pickQuery, searchable).slice(0, PICK_LIMIT) : []
+  const pickSuggestion = pickQuery.trim() && pickResults.length === 0 ? suggestQuery(products, pickQuery, searchable) : null
+
+  function choose(product: Product) {
+    setError('')
+    setScanMessage('')
+    setProductId(String(product.id))
+    setPickQuery(product.name)
+    setPickOpen(false)
+    requestAnimationFrame(() => {
+      quantityRef.current?.focus()
+      quantityRef.current?.select()
+    })
+  }
+
+  function onPickKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+    if (!pickOpen || pickResults.length === 0) return
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      const step = e.key === 'ArrowDown' ? 1 : -1
+      setPickIndex((i) => (i + step + pickResults.length) % pickResults.length)
+    } else if (e.key === 'Enter') {
+      e.preventDefault()
+      const product = pickResults[Math.min(pickIndex, pickResults.length - 1)]
+      if (product && product.stock > 0) choose(product)
+    }
   }
 
   // Hasil scan QR atau kode yang diketik/discan alat: pilih barangnya, lalu isi jumlah.
@@ -79,6 +122,8 @@ export default function Sales() {
     }
     setError('')
     setProductId(String(product.id))
+    setPickQuery(product.name)
+    setPickOpen(false)
     setQuantity('1')
     setScanMessage(product.stock > 0
       ? `Terbaca: ${product.name} (stok ${product.stock}). Isi jumlah lalu tekan Enter.`
@@ -195,7 +240,7 @@ export default function Sales() {
   return (
     <AppLayout title="Kasir">
       <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
-        <Card>
+        <Card className="overflow-visible">
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
             <CardTitle>Tambah Barang</CardTitle>
             {!scanning && <Button type="button" size="sm" variant="outline" className="h-10 sm:h-8" onClick={() => setScanning(true)}>Scan QR</Button>}
@@ -208,7 +253,45 @@ export default function Sales() {
             </div>
             {scanMessage && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800" role="status">{scanMessage}</p>}
             <form onSubmit={addItem} className="grid gap-2 sm:flex sm:flex-wrap sm:items-end">
-              <div className="space-y-1 sm:min-w-52 sm:flex-1"><Label>Barang</Label><select className="h-10 w-full rounded-lg border bg-background px-2 sm:h-8" value={productId} onChange={(e) => setProductId(e.target.value)} required><option value="">Pilih barang</option>{products.map((p) => <option key={p.id} value={p.id} disabled={p.stock <= 0}>{p.name} · {rupiah(p.price)}{p.unit ? `/${p.unit}` : ''} · stok {p.stock}{p.unit ? ` ${p.unit}` : ''}</option>)}</select></div>
+              <div className="relative space-y-1 sm:min-w-52 sm:flex-1" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setPickOpen(false) }}>
+                <Label htmlFor="pick-product">Barang</Label>
+                <SearchBox
+                  id="pick-product"
+                  inputRef={pickRef}
+                  value={pickQuery}
+                  onChange={(value) => { setPickQuery(value); setProductId(''); setPickOpen(true); setPickIndex(0) }}
+                  onKeyDown={onPickKeyDown}
+                  placeholder="Ketik nama barang, mis. dupa"
+                  label="Cari barang"
+                />
+                {pickOpen && pickQuery.trim() && !productId && (
+                  <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-80 overflow-y-auto rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg" role="listbox" aria-label="Hasil cari barang">
+                    {pickResults.length === 0 ? (
+                      <div className="px-3 py-2 text-sm text-muted-foreground">
+                        Tidak ditemukan.{pickSuggestion && <> Maksudnya <button type="button" className="font-medium text-primary underline underline-offset-2" onClick={() => { setPickQuery(pickSuggestion); setPickIndex(0) }}>{pickSuggestion}</button>?</>}
+                      </div>
+                    ) : pickResults.map((p, i) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        role="option"
+                        aria-selected={i === pickIndex}
+                        disabled={p.stock <= 0}
+                        className={`flex w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-sm disabled:opacity-50 ${i === pickIndex ? 'bg-muted' : 'hover:bg-muted/60'}`}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onMouseEnter={() => setPickIndex(i)}
+                        onClick={() => choose(p)}
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate font-medium"><Highlight text={p.name} query={pickQuery} /></span>
+                          <span className="block text-xs text-muted-foreground"><Highlight text={p.sku} query={pickQuery} /> · {rupiah(p.price)}{p.unit ? `/${p.unit}` : ''}</span>
+                        </span>
+                        <span className={`shrink-0 text-xs ${p.stock <= 0 ? 'font-medium text-red-700' : 'text-muted-foreground'}`}>{p.stock <= 0 ? 'Habis' : `stok ${withUnit(p.stock, p.unit)}`}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
               <div className="space-y-1 sm:w-24"><Label>Jumlah</Label><Input ref={quantityRef} type="number" inputMode="numeric" min="1" value={quantity} onChange={(e) => setQuantity(e.target.value)} /></div>
               <Button type="submit" className="h-10 sm:h-8">Tambahkan</Button>
             </form>
